@@ -1,0 +1,2483 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title data-translate="detailTitle">玉米病害详情 - 智能检测系统</title>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@300;400;500;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Noto Sans SC', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            color: #333;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        
+        .back-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 12px 24px;
+            background: rgba(255,255,255,0.2);
+            color: white;
+            border: none;
+            border-radius: 30px;
+            cursor: pointer;
+            font-size: 14px;
+            margin-bottom: 20px;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            backdrop-filter: blur(10px);
+        }
+        
+        .back-btn:hover {
+            background: rgba(255,255,255,0.3);
+            transform: translateX(-5px);
+        }
+        
+        .header {
+            background: white;
+            border-radius: 24px;
+            padding: 40px;
+            margin-bottom: 30px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.15);
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .header::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 6px;
+            background: linear-gradient(90deg, #667eea, #764ba2, #f093fb);
+        }
+        
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 15px;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        
+        .disease-badge {
+            display: inline-block;
+            padding: 8px 20px;
+            border-radius: 20px;
+            font-size: 14px;
+            color: white;
+            margin-top: 10px;
+        }
+        
+        .content-grid {
+            display: grid;
+            grid-template-columns: 1fr 400px;
+            gap: 30px;
+        }
+        
+        .main-content {
+            display: flex;
+            flex-direction: column;
+            gap: 30px;
+        }
+        
+        .section {
+            background: white;
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.1);
+        }
+        
+        .section-title {
+            font-size: 1.4em;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid #f0f0f0;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .section-title .icon {
+            font-size: 1.2em;
+        }
+        
+        .section p {
+            line-height: 1.9;
+            color: #555;
+            font-size: 15px;
+            white-space: pre-line;
+        }
+        
+        .image-gallery {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 20px;
+            margin-top: 20px;
+        }
+        
+        .gallery-item {
+            border-radius: 16px;
+            overflow: hidden;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.1);
+            transition: all 0.3s ease;
+            background: #f8f9fa;
+        }
+        
+        .gallery-item:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 40px rgba(0,0,0,0.15);
+        }
+        
+        .gallery-item .disease-image {
+            width: 100%;
+            height: 200px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 80px;
+            position: relative;
+        }
+        
+        .gallery-item .caption {
+            padding: 12px 15px;
+            background: white;
+            font-size: 13px;
+            color: #666;
+            text-align: center;
+            border-top: 1px solid #eee;
+        }
+        
+        .info-cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-top: 20px;
+        }
+        
+        .info-card {
+            background: linear-gradient(135deg, #f8f9fa 0%, #fff 100%);
+            border-radius: 16px;
+            padding: 25px;
+            border-left: 4px solid;
+            transition: all 0.3s ease;
+        }
+        
+        .info-card:hover {
+            transform: translateX(5px);
+        }
+        
+        .info-card.symptom { border-color: #667eea; }
+        .info-card.impact { border-color: #e74c3c; }
+        .info-card.prevention { border-color: #27ae60; }
+        .info-card.chemical { border-color: #f39c12; }
+        
+        .info-card h4 {
+            font-size: 1.1em;
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .info-card p {
+            font-size: 14px;
+            line-height: 1.8;
+        }
+        
+        .treatment-list {
+            list-style: none;
+            margin-top: 15px;
+        }
+        
+        .treatment-list li {
+            padding: 15px 18px;
+            background: #f8f9fa;
+            border-radius: 12px;
+            margin-bottom: 12px;
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+            transition: all 0.3s ease;
+            border-left: 3px solid #667eea;
+        }
+        
+        .treatment-list li:hover {
+            background: #f0f4ff;
+            transform: translateX(5px);
+        }
+        
+        .treatment-list .num {
+            width: 28px;
+            height: 28px;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 12px;
+            font-weight: bold;
+            flex-shrink: 0;
+        }
+        
+        .chat-sidebar {
+            position: sticky;
+            top: 20px;
+            height: fit-content;
+        }
+        
+        .ai-chat-box {
+            background: white;
+            border-radius: 24px;
+            overflow: hidden;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.15);
+        }
+        
+        .chat-header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px;
+            text-align: center;
+        }
+        
+        .chat-header h3 {
+            font-size: 1.2em;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+        
+        .chat-header p {
+            font-size: 12px;
+            opacity: 0.9;
+            margin-top: 5px;
+        }
+        
+        .chat-messages {
+            height: 300px;
+            overflow-y: auto;
+            padding: 20px;
+            background: #f8f9fa;
+        }
+        
+        .chat-message {
+            margin-bottom: 15px;
+            animation: fadeIn 0.3s ease;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .chat-message.user {
+            text-align: right;
+        }
+        
+        .chat-message .bubble {
+            display: inline-block;
+            padding: 12px 18px;
+            border-radius: 18px;
+            max-width: 85%;
+            line-height: 1.5;
+            font-size: 14px;
+        }
+        
+        .chat-message.user .bubble {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            border-bottom-right-radius: 4px;
+        }
+        
+        .chat-message.ai .bubble {
+            background: white;
+            color: #333;
+            border-bottom-left-radius: 4px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+        }
+        
+        .chat-input-area {
+            padding: 15px;
+            background: white;
+            border-top: 1px solid #eee;
+        }
+        
+        .chat-input-wrapper {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+        
+        .chat-input {
+            flex: 1;
+            padding: 12px 18px;
+            border: 2px solid #eee;
+            border-radius: 25px;
+            font-size: 14px;
+            outline: none;
+            transition: all 0.3s ease;
+        }
+        
+        .chat-input:focus {
+            border-color: #667eea;
+        }
+        
+        .chat-send-btn {
+            width: 48px;
+            height: 48px;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            border: none;
+            border-radius: 50%;
+            color: white;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s ease;
+        }
+        
+        .chat-send-btn:hover {
+            transform: scale(1.1);
+            box-shadow: 0 5px 20px rgba(102, 126, 234, 0.4);
+        }
+        
+        .chat-voice-btn {
+            width: 48px;
+            height: 48px;
+            background: #f8f9fa;
+            border: none;
+            border-radius: 50%;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s ease;
+        }
+        
+        .chat-voice-btn:hover {
+            background: #eee;
+        }
+        
+        .chat-voice-btn.listening {
+            background: #e74c3c;
+            color: white;
+            animation: pulse 1s infinite;
+        }
+        
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+        }
+        
+        .suggestions {
+            padding: 10px 15px;
+            background: #f8f9fa;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+        
+        .suggestion-btn {
+            padding: 6px 14px;
+            background: linear-gradient(135deg, rgba(102, 126, 234, 0.1), rgba(118, 75, 162, 0.1));
+            border: 1px solid rgba(102, 126, 234, 0.2);
+            border-radius: 20px;
+            font-size: 12px;
+            color: #667eea;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .suggestion-btn:hover {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+        }
+        
+        .loading-indicator {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 15px;
+            color: #666;
+            font-size: 14px;
+        }
+        
+        .loading-dots {
+            display: flex;
+            gap: 4px;
+        }
+        
+        .loading-dots span {
+            width: 8px;
+            height: 8px;
+            background: #667eea;
+            border-radius: 50%;
+            animation: bounce 1.4s infinite ease-in-out;
+        }
+        
+        .loading-dots span:nth-child(1) { animation-delay: -0.32s; }
+        .loading-dots span:nth-child(2) { animation-delay: -0.16s; }
+        
+        @keyframes bounce {
+            0%, 80%, 100% { transform: scale(0); }
+            40% { transform: scale(1); }
+        }
+        
+        .quick-actions {
+            display: flex;
+            gap: 10px;
+            margin-top: 20px;
+            flex-wrap: wrap;
+        }
+        
+        .action-btn {
+            flex: 1;
+            min-width: 120px;
+            padding: 15px 20px;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            cursor: pointer;
+            font-size: 14px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            transition: all 0.3s ease;
+            text-decoration: none;
+        }
+        
+        .action-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 30px rgba(102, 126, 234, 0.4);
+        }
+        
+        .action-btn.secondary {
+            background: white;
+            color: #667eea;
+            border: 2px solid #667eea;
+        }
+        
+        .action-btn.secondary:hover {
+            background: #667eea;
+            color: white;
+        }
+        
+        .related-diseases {
+            margin-top: 30px;
+        }
+        
+        .related-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-top: 15px;
+        }
+        
+        .related-card {
+            background: #f8f9fa;
+            border-radius: 12px;
+            padding: 15px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            color: inherit;
+        }
+        
+        .related-card:hover {
+            background: #eee;
+            transform: translateY(-3px);
+        }
+        
+        .related-card h5 {
+            font-size: 14px;
+            margin-bottom: 5px;
+        }
+        
+        .related-card p {
+            font-size: 12px;
+            color: #666;
+        }
+        
+        footer {
+            text-align: center;
+            padding: 40px 20px;
+            color: white;
+        }
+        
+        footer a {
+            color: white;
+            text-decoration: none;
+            margin: 0 10px;
+        }
+        
+        @media (max-width: 900px) {
+            .content-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .chat-sidebar {
+                position: static;
+            }
+            
+            .header h1 {
+                font-size: 1.8em;
+            }
+        }
+        
+        /* 病害图片样式 */
+        .disease-image {
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .disease-icon {
+            font-size: 80px;
+            text-shadow: 0 4px 8px rgba(0,0,0,0.2);
+        }
+        
+        .disease-image::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: inherit;
+            z-index: -1;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <a href="/" class="back-btn" onclick="window.history.back(); return false;">
+            <span>←</span>
+            <span data-translate="backHome">返回首页</span>
+        </a>
+        
+        <div class="header">
+            <h1 id="diseaseTitle">加载中...</h1>
+            <p id="diseaseSubtitle" style="color: #666; font-size: 1.1em;"></p>
+            <span id="diseaseBadge" class="disease-badge"></span>
+        </div>
+        
+        <div class="content-grid">
+            <div class="main-content">
+                <section class="section">
+                    <h2 class="section-title">
+                        <span class="icon">📷</span>
+                        <span data-translate="detailImages">病害图示</span>
+                    </h2>
+                    <div class="image-gallery" id="imageGallery">
+                    </div>
+                </section>
+                
+                <section class="section">
+                    <h2 class="section-title">
+                        <span class="icon">🔍</span>
+                        <span data-translate="detailSymptom">病症表现</span>
+                    </h2>
+                    <p id="symptomDesc"></p>
+                </section>
+                
+                <section class="section">
+                    <h2 class="section-title">
+                        <span class="icon">⚠️</span>
+                        <span data-translate="detailImpact">影响危害</span>
+                    </h2>
+                    <p id="impactDesc"></p>
+                </section>
+                
+                <section class="section">
+                    <h2 class="section-title">
+                        <span class="icon">💊</span>
+                        <span data-translate="detailPrevention">防治措施</span>
+                    </h2>
+                    <ul class="treatment-list" id="treatmentList">
+                    </ul>
+                </section>
+                
+                <section class="section">
+                    <h2 class="section-title">
+                        <span class="icon">🌿</span>
+                        <span data-translate="detailPreventionTips">预防建议</span>
+                    </h2>
+                    <p id="preventionDesc"></p>
+                </section>
+                
+                <div class="quick-actions">
+                    <a href="/" class="action-btn secondary">
+                        <span>📷</span>
+                        <span data-translate="goDetect">开始检测</span>
+                    </a>
+                    <button class="action-btn" onclick="scrollToChat()">
+                        <span>💬</span>
+                        <span data-translate="askAI">咨询AI助手</span>
+                    </button>
+                </div>
+                
+                <section class="section related-diseases">
+                    <h2 class="section-title">
+                        <span class="icon">📚</span>
+                        <span data-translate="relatedDiseases">相关病害</span>
+                    </h2>
+                    <div class="related-grid" id="relatedGrid">
+                    </div>
+                </section>
+            </div>
+            
+            <div class="chat-sidebar">
+                <div class="ai-chat-box" id="aiChatBox">
+                    <div class="chat-header">
+                        <h3>🤖 <span data-translate="aiTitle">智能病害助手</span></h3>
+                        <p data-translate="aiHint">基于专业知识库的智能问答</p>
+                    </div>
+                    <div class="chat-messages" id="chatMessages">
+                        <div class="chat-message ai">
+                            <div class="bubble" data-translate="aiWelcome">👋 你好！我是智能病害助手，有什么关于此病害的问题请尽管问我！</div>
+                        </div>
+                    </div>
+                    <div class="suggestions" id="suggestions">
+                    </div>
+                    <div class="chat-input-area">
+                        <div class="chat-input-wrapper">
+                            <button class="chat-voice-btn" id="voiceBtn" onclick="toggleVoice()">🎤</button>
+                            <input type="text" class="chat-input" id="chatInput" placeholder="请输入您的问题..." data-translate-placeholder="inputPlaceholder" onkeypress="if(event.key==='Enter')sendMessage()">
+                            <button class="chat-send-btn" onclick="sendMessage()">➤</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <footer>
+        <p>© 2026 玉米状态智能检测系统 | 基于YOLOv8深度学习模型</p>
+    </footer>
+    
+    <script>
+        const diseaseData = {
+            healthy: {
+                id: 'healthy',
+                name: { zh: '健康玉米', en: 'Healthy Corn' },
+                nameEn: 'Healthy',
+                color: '#27ae60',
+                icon: '🌽',
+                images: [
+                    '/results/002b59fa-0c85-4a8c-8a6f-6ac578c052bb.JPG',
+                    '/results/002c3d8b-c593-4322-bd05-4bc9e4c8b7a8.JPG',
+                    '/results/01d0d07f-8509-41e9-8f15-90606133630c.JPG'
+                ],
+                symptom: { 
+                    zh: `🌿 叶片特征：
+• 叶片颜色翠绿有光泽，呈鲜嫩的浅绿色至深绿色
+• 叶面平滑无褶皱，叶脉清晰可见且富有弹性
+• 叶尖无干枯，焦黄现象，叶缘完整无缺刻
+• 叶片舒展自然，与茎秆夹角约45-60度
+
+🌱 植株整体状态：
+• 茎秆粗壮挺拔，节间长度均匀一致
+• 根系发达，扎入土壤深度约30-40厘米
+• 植株高度符合品种特性，无矮化或徒长现象
+• 抽雄开花正常，花粉活力充沛
+
+🌾 果穗发育情况：
+• 果穗粗细均匀，苞叶紧实无松散
+• 雌穗花丝色泽正常，抽丝顺畅
+• 籽粒排列整齐饱满，无秃尖缺粒现象
+• 穗轴颜色正常，粗细约2-3厘米`,
+                    en: `🌿 Leaf Characteristics:
+• Leaves bright green with glossy appearance
+• Leaf surface smooth without wrinkles
+• No drying or yellowing at leaf tips
+• Leaves spread naturally at 45-60 degree angle
+
+🌱 Overall Plant Status:
+• Stems thick and upright
+• Root system well developed
+• Plant height matches variety
+• Tasseling and flowering normal
+
+🌾 Ear Development:
+• Ears thick and even
+• Husk leaves tight
+• Kernels arranged neatly
+• No tip missing or empty grains`
+                },
+                impact: { 
+                    zh: `✅ 玉米植株处于最佳健康状态！
+
+📊 生长指标：
+• 光合作用效率达到95%以上
+• 养分吸收利用率约85%
+• 水分利用效率正常
+• 抗逆性能力处于最佳水平
+
+💚 预期产量表现：
+• 植株正常生长发育
+• 籽粒灌浆充分，淀粉积累充足
+• 穗粒数和千粒重均达到品种标准
+• 预计产量可达品种审定公告的正常产量水平
+
+⚠️ 注意事项：
+• 虽处于健康状态，仍需持续关注
+• 定期巡查可及早发现问题
+• 健康管理是获得高产优质的基础`,
+                    en: `✅ Corn plants are in optimal health!
+
+📊 Growth Indicators:
+• Photosynthesis efficiency above 95%
+• Nutrient absorption rate about 85%
+• Water use efficiency normal
+• Stress resistance at optimal level
+
+💚 Expected Yield:
+• Plants growing normally
+• Grain filling sufficient
+• Kernel number and weight meet standards
+• Expected yield reaches variety's normal level`
+                },
+                treatments: [
+                    { zh: '🌱 继续保持当前良好的灌溉习惯，保持土壤相对湿度在60-70%', en: 'Maintain current good irrigation, keep soil moisture at 60-70%' },
+                    { zh: '🌿 合理追肥，根据生长阶段补充氮、磷、钾肥，促进植株健壮生长', en: 'Apply fertilizers reasonably, supplement NPK according to growth stage' },
+                    { zh: '🧹 定期清除田间杂草，减少养分竞争和病虫害滋生环境', en: 'Regularly remove weeds to reduce competition and pest habitat' },
+                    { zh: '🔍 建立定期巡查制度，每周至少观察2-3次，及时发现异常情况', en: 'Establish regular inspection system, observe 2-3 times per week' },
+                    { zh: '🔄 实施3年以上的轮作制度，避免连作导致土壤养分失衡', en: 'Implement crop rotation for 3+ years to avoid soil imbalance' }
+                ],
+                prevention: { 
+                    zh: `🛡️ 预防性管理措施：
+
+1️⃣ 土壤管理：
+• 种植前进行土壤检测，了解养分状况
+• 增施有机肥每亩2000-3000公斤
+• 适量补充中微量元素（锌、硼、镁等）
+
+2️⃣ 水分管理：
+• 采用滴灌或喷灌等节水灌溉方式
+• 避免大水漫灌导致土壤板结
+• 注意排涝防旱，保持土壤通透性
+
+3️⃣ 营养管理：
+• 底肥每亩施复合肥30-40公斤
+• 大喇叭口期追施尿素15-20公斤/亩
+• 抽雄前补施钾肥10-15公斤/亩
+
+4️⃣ 田间管理：
+• 中耕除草2-3次，促进根系发育
+• 培土防倒伏，增强植株抗性
+• 及时清除病株残体，减少病源`,
+                    en: `🛡️ Preventive Management:
+
+1️⃣ Soil Management:
+• Test soil before planting
+• Apply 2000-3000kg organic fertilizer per mu
+• Supplement micronutrients (Zn, B, Mg)
+
+2️⃣ Water Management:
+• Use drip or sprinkler irrigation
+• Avoid flood irrigation
+• Maintain soil permeability
+
+3️⃣ Nutrition Management:
+• Apply 30-40kg compound fertilizer as base
+• Top-dress 15-20kg urea at V12 stage
+• Add 10-15kg potassium before tasseling
+
+4️⃣ Field Management:
+• Cultivate 2-3 times to promote root growth
+• Earth up to prevent lodging
+• Remove infected plants promptly`
+                }
+            },
+            Blight: {
+                id: 'Blight',
+                name: { zh: '玉米大斑病', en: 'Northern Leaf Blight' },
+                nameEn: 'Northern Leaf Blight',
+                color: '#8e44ad',
+                icon: '🍂',
+                images: [
+                    '/results/0097a625-f92c-465a-b1be-cbc69a5e1ccb.JPG',
+                    '/results/01503750-eb2d-4b83-8f6b-869dcec90d01.JPG',
+                    '/results/01297827-aa18-46a9-a649-0edac34845df.JPG'
+                ],
+                symptom: { 
+                    zh: `🔍 早期症状（发病后7-14天）：
+• 叶片基部先出现水渍状青灰色小斑点
+• 斑点直径约2-5毫米，边缘界限清晰
+• 随后病斑逐渐扩大成椭圆形或长梭形
+• 病斑长度可蔓延至10-30厘米
+
+🔍 中期症状（发病后14-30天）：
+• 病斑颜色由青灰色转为灰褐色或黄褐色
+• 病斑中央产生灰黑色霉层，为分生孢子
+• 病斑周围具有黄色晕圈，与健部交界明显
+• 叶片组织开始坏死，但叶脉间组织尚存
+
+🔍 后期症状（发病30天以上）：
+• 多个病斑相互融合，形成大片坏死区域
+• 病斑可覆盖叶片面积的50%以上
+• 叶片从下部向上部逐渐枯死
+• 严重时叶鞘和苞叶也受侵染
+
+🔍 特殊表现：
+• 潮湿早晨病斑表面产生大量灰黑色霉层
+• 同一叶片上可出现数十个病斑
+• 抗病品种病斑较小且数量少`,
+                    en: `🔍 Early Symptoms (7-14 days):
+• Small water-soaked grayish-green spots at leaf base
+• Spots 2-5mm diameter with clear edges
+• Spots expand to oval or elliptical shape
+• Lesions can extend 10-30cm
+
+🔍 Middle Stage (14-30 days):
+• Color changes to gray-brown or tan
+• Gray-black mold appears on lesion surface
+• Yellow halos around lesions
+• Leaf tissue begins to necrose
+
+🔍 Late Stage (30+ days):
+• Multiple lesions merge forming large necrotic areas
+• Lesions cover over 50% of leaf area
+• Leaves die from bottom to top
+• Severe cases infect leaf sheaths and husks`
+                },
+                impact: { 
+                    zh: `⚠️ 大斑病危害严重，不可忽视！
+
+📉 产量损失分析：
+• 轻度感染（病斑面积<25%）：产量损失15-20%
+• 中度感染（病斑面积25-50%）：产量损失25-35%
+• 重度感染（病斑面积>50%）：产量损失40-60%
+
+🌿 对植株的直接危害：
+• 光合作用面积大幅减少（可达60%以上）
+• 叶片光合效率下降70-80%
+• 养分合成受阻，籽粒灌浆不充分
+• 植株早衰，成熟期提前7-14天
+
+🌽 对籽粒品质的影响：
+• 千粒重下降15-30%
+• 籽粒容重降低，品质变差
+• 蛋白质和淀粉含量下降
+• 收获后易霉变，不耐贮藏
+
+💰 经济损失估算：
+• 每亩产量损失100-300公斤
+• 按每公斤2元计算，每亩损失200-600元
+• 严重发病田块可能绝收`,
+                    en: `⚠️ Northern leaf blight causes serious damage!
+
+📉 Yield Loss:
+• Light infection (<25%): 15-20% loss
+• Moderate infection (25-50%): 25-35% loss
+• Severe infection (>50%): 40-60% loss
+
+🌿 Direct Damage:
+• Photosynthetic area reduced by 60%+
+• Photosynthesis efficiency drops 70-80%
+• Nutrient synthesis blocked
+• Premature senescence 7-14 days early
+
+🌽 Grain Quality Impact:
+• Thousand kernel weight drops 15-30%
+• Test weight decreases
+• Protein and starch content reduced
+• Susceptible to mold during storage`
+                },
+                treatments: [
+                    { zh: '💊 喷施25%戊唑醇悬浮剂1500-2000倍液，每亩用药液30-45升', en: 'Spray 25% tebuconazole SC 1500-2000x, 30-45L per mu' },
+                    { zh: '💊 喷施50%多菌灵可湿性粉剂500-800倍液，交替使用延缓抗药性', en: 'Spray 50% carbendazim WP 500-800x, alternate to delay resistance' },
+                    { zh: '💊 喷施75%百菌清可湿性粉剂500-600倍液，重点喷施叶片背面', en: 'Spray 75% chlorothalonil WP 500-600x, focus on leaf undersides' },
+                    { zh: '🧹 及时清除田间病残体，深翻土壤减少初侵染源', en: 'Remove infected debris, deep plow to reduce inoculum' },
+                    { zh: '🌬️ 加强田间通风透光，降低空气湿度，创造不利发病环境', en: 'Improve field ventilation, reduce air humidity' }
+                ],
+                prevention: { 
+                    zh: `🛡️ 综合防治策略：
+
+1️⃣ 选用抗病品种（最有效）：
+• 农大108、郑单958、先玉335等品种较抗病
+• 避免种植高感品种如某些糯玉米
+• 多品种搭配种植，降低流行风险
+
+2️⃣ 农业防治措施：
+• 与大豆、花生等非禾本科作物轮作3年以上
+• 秋季深翻土壤，将病残体埋入20厘米以下
+• 合理密植，每亩控制在4000-4500株
+• 增施磷钾肥，提高抗病能力
+
+3️⃣ 化学预防：
+• 大喇叭口期喷施保护性杀菌剂如代森锰锌
+• 发病初期及时喷施治疗性杀菌剂
+• 注意交替用药，避免产生抗药性
+
+4️⃣ 监测预警：
+• 高温多雨季节加强田间巡查
+• 发现中心病株立即防治
+• 关注气象预报，提前预防`,
+                    en: `🛡️ Integrated Management:
+
+1️⃣ Use Resistant Varieties (Most Effective):
+• ND108, ZD958, XY335 are relatively resistant
+• Avoid highly susceptible varieties
+• Plant multiple varieties to reduce risk
+
+2️⃣ Agricultural Prevention:
+• Rotate with non-host crops for 3+ years
+• Deep plow to bury debris 20cm+
+• Proper density at 4000-4500 plants/mu
+• Increase PK fertilizer
+
+3️⃣ Chemical Prevention:
+• Apply protectants at V12 stage
+• Spray therapeutic fungicides at early infection
+• Alternate chemicals to avoid resistance
+
+4️⃣ Monitoring:
+• Increase inspection in hot rainy seasons
+• Treat center-infected plants immediately
+• Monitor weather forecasts`
+                }
+            },
+            brown_spot: {
+                id: 'brown_spot',
+                name: { zh: '玉米褐斑病', en: 'Brown Spot' },
+                nameEn: 'Brown Spot',
+                color: '#d35400',
+                icon: '🟤',
+                images: [
+                    '/results/00b85151-ddcf-4409-a7bb-80d4e70f823b.JPG',
+                    '/results/060448a4-2566-4a94-bc91-d65bc5e6e272.JPG',
+                    '/results/061f0723-55fb-4e81-994a-9b11af7eddca.JPG'
+                ],
+                symptom: { 
+                    zh: `🔍 发病部位与特征：
+• 主要危害叶片，也可侵染叶鞘和茎秆
+• 茎秆上病斑多出现在节间部位
+• 叶鞘病斑常呈不规则形状
+
+🔍 病斑形态特征：
+• 初期为黄褐色小斑点，直径1-2毫米
+• 病斑逐渐扩大成圆形或椭圆形
+• 成熟病斑直径可达5-15毫米
+• 病斑颜色深浅不一，从浅褐色到深褐色
+
+🔍 病斑结构特点：
+• 病斑中央颜色较浅，为黄褐色
+• 病斑边缘颜色深，为暗褐色或黑色
+• 病健交界处有一圈黄色晕环
+• 严重时病斑周围组织变黄
+
+🔍 发病规律：
+• 病原菌在病残体中越冬
+• 条件适宜时产生分生孢子传播
+• 高温高湿条件下扩展迅速
+• 氮肥过量、密度过大的田块发病重`,
+                    en: `🔍 Infected Parts:
+• Mainly damages leaves, also infects leaf sheaths and stalks
+• Lesions on stalks appear at internodes
+• Leaf sheath lesions are irregular shaped
+
+🔍 Lesion Morphology:
+• Initial yellow-brown spots, 1-2mm diameter
+• Gradually expand to round or oval shape
+• Mature lesions reach 5-15mm diameter
+• Color varies from light to dark brown
+
+🔍 Lesion Structure:
+• Center is yellowish-brown
+• Edges are dark brown or black
+• Yellow halo at lesion margin
+• Severe cases cause surrounding tissue yellowing`
+                },
+                impact: { 
+                    zh: `⚠️ 褐斑病对玉米的危害不容忽视：
+
+📊 产量影响：
+• 一般年份减产10-15%
+• 严重年份减产可达30-50%
+• 品质下降，容重降低
+
+🌿 植株危害：
+• 叶片光合作用受阻
+• 养分积累减少
+• 植株抗逆性下降
+• 成熟期提前，影响产量
+
+💡 发生条件：
+• 高温（25-30℃）高湿（相对湿度>80%）
+• 氮肥施用过量
+• 种植密度过大
+• 土壤瘠薄、管理粗放`,
+                    en: `⚠️ Brown spot causes significant damage:
+
+📊 Yield Impact:
+• Normal years: 10-15% loss
+• Severe years: up to 30-50% loss
+• Quality decline, lower test weight
+
+🌿 Plant Damage:
+• Photosynthesis blocked
+• Nutrient accumulation reduced
+• Stress resistance decreased
+• Premature maturity`
+                },
+                treatments: [
+                    { zh: '💊 喷施苯醚甲环唑1000-1500倍液，每亩30-45升', en: 'Spray difenoconazole 1000-1500x, 30-45L/mu' },
+                    { zh: '💊 喷施丙环唑2000-2500倍液，重点喷施中下部叶片', en: 'Spray propiconazole 2000-2500x, focus on lower leaves' },
+                    { zh: '🌿 追施磷钾肥，增强植株抗病能力', en: 'Apply PK fertilizer to enhance resistance' },
+                    { zh: '🧹 清除发病叶片，减少传染源', en: 'Remove infected leaves to reduce source' }
+                ],
+                prevention: { 
+                    zh: `🛡️ 预防措施：
+
+1️⃣ 农业防治：
+• 选用抗病品种
+• 合理密植，控制氮肥用量
+• 雨后及时排水防涝
+• 收获后深翻土壤
+
+2️⃣ 种子处理：
+• 用杀菌剂拌种
+
+3️⃣ 田间管理：
+• 增施有机肥和磷钾肥
+• 及时中耕除草
+• 发现病株及时处理`,
+                    en: `🛡️ Prevention Measures:
+
+1️⃣ Agricultural:
+• Use resistant varieties
+• Proper density, control N fertilizer
+• Drain after rain
+• Deep plow after harvest
+
+2️⃣ Seed Treatment:
+• Treat seeds with fungicides
+
+3️⃣ Field Management:
+• Apply organic and PK fertilizers
+• Timely cultivation and weeding
+• Remove infected plants promptly`
+                }
+            },
+            corn_rust: {
+                id: 'corn_rust',
+                name: { zh: '玉米南方锈病', en: 'Southern Corn Rust' },
+                nameEn: 'Southern Corn Rust',
+                color: '#e74c3c',
+                icon: '🌾',
+                images: [
+                    '/results/006a736e-d37d-415f-b8fb-4fe695418983.JPG',
+                    '/results/0567d58d-d352-4d36-8068-f0886a464309.JPG',
+                    '/results/0588ed1e-48b0-4a95-8ce2-86844ca10e61.JPG'
+                ],
+                symptom: { 
+                    zh: `🔍 锈病孢子堆特征：
+• 夏孢子堆生于叶片两面，主要分布在叶正面
+• 孢子堆呈椭圆形或圆形，长径2-8毫米
+• 孢子堆初期为淡黄色，后转为黄褐色
+• 表皮破裂后散出铁锈色粉末（夏孢子）
+
+🔍 叶片症状表现：
+• 发病初期叶面出现退绿小斑点
+• 随后在退绿斑上产生橙黄色孢子堆
+• 孢子堆散出大量橙黄色粉末
+• 严重时孢子堆密布整个叶片
+
+🔍 病害发展过程：
+• 条件适宜时8-12天即可产生孢子
+• 病害扩展迅速，可在一周内蔓延全田
+• 发病叶片逐渐变黄干枯
+• 严重时整株枯死
+
+🔍 与普通锈病的区别：
+• 南方锈病孢子堆颜色更浅（橙黄色）
+• 孢子堆较小但数量更多
+• 病叶变黄速度更快`,
+                    en: `🔍 Urediniospore Characteristics:
+• Urediniospores on both leaf surfaces, mainly on upper surface
+• Spores piles elliptical or round, 2-8mm long
+• Initially pale yellow, turn yellow-brown
+• Epidermis ruptures releasing rust-colored powder
+
+🔍 Leaf Symptoms:
+• Initial chlorotic spots appear
+• Orange-yellow spore piles form on spots
+• Large amounts of orange-yellow powder released
+• Severe cases cover entire leaf
+
+🔍 Disease Development:
+• Spores produce in 8-12 days under suitable conditions
+• Disease spreads rapidly within one week
+• Infected leaves turn yellow and wither
+• Severe cases cause entire plant death`
+                },
+                impact: { 
+                    zh: `⚠️ 南方锈病是玉米的毁灭性病害！
+
+📊 产量损失：
+• 发病早且严重时损失可达70-100%
+• 中期发病损失30-50%
+• 晚期发病损失10-20%
+
+🌿 生理影响：
+• 叶片光合作用丧失80-90%
+• 植株提前15-30天枯死
+• 籽粒灌浆被迫中止
+• 果穗发育不良
+
+💔 特别提醒：
+• 南方锈病传播速度极快
+• 一旦发现必须立即防治
+• 2015年南方锈病大爆发导致全国减产约500万吨`,
+                    en: `⚠️ Southern corn rust is a devastating disease!
+
+📊 Yield Loss:
+• Early severe infection: 70-100% loss
+• Mid-stage infection: 30-50% loss
+• Late infection: 10-20% loss
+
+🌿 Physiological Impact:
+• Photosynthesis lost 80-90%
+• Plants die 15-30 days early
+• Grain filling stopped
+• Ear development poor
+
+💔 Warning:
+• Spreads extremely fast
+• Must control immediately when found
+• 2015 outbreak caused 5 million ton loss nationwide`
+                },
+                treatments: [
+                    { zh: '💊 喷施25%三唑酮可湿性粉剂1000-1500倍液', en: 'Spray 25% triadimefon WP 1000-1500x' },
+                    { zh: '💊 喷施43%戊唑醇悬浮剂2000-3000倍液', en: 'Spray 43% tebuconazole SC 2000-3000x' },
+                    { zh: '💊 喷施12.5%烯唑醇可湿性粉剂1500-2000倍液', en: 'Spray 12.5% diniconazole WP 1500-2000x' },
+                    { zh: '⏰ 发现病斑后立即用药，间隔7-10天再用一次', en: 'Apply immediately when found, repeat after 7-10 days' }
+                ],
+                prevention: { 
+                    zh: `🛡️ 锈病防治策略：
+
+1️⃣ 选用抗病品种（最关键）：
+• 选择抗南方锈病的品种如登海605、蠡玉88
+• 不要连续种植同一品种
+• 多个品种混合种植
+
+2️⃣ 田间管理：
+• 避免偏施氮肥
+• 雨后及时排水
+• 保持通风透光
+
+3️⃣ 药剂预防：
+• 大喇叭口期喷施保护剂
+• 抽雄前后加强监测
+• 发现零星病斑立即防治`,
+                    en: `🛡️ Rust Control Strategy:
+
+1️⃣ Use Resistant Varieties (Key):
+• Select varieties resistant to southern rust
+• Don't plant same variety continuously
+• Mix multiple varieties
+
+2️⃣ Field Management:
+• Avoid excess nitrogen
+• Drain promptly after rain
+• Maintain ventilation
+
+3️⃣ Chemical Prevention:
+• Apply protectants at V12 stage
+• Monitor around tasseling
+• Control immediately when found`
+                }
+            },
+            corn_smut: {
+                id: 'corn_smut',
+                name: { zh: '玉米黑粉病', en: 'Corn Smut' },
+                nameEn: 'Corn Smut',
+                color: '#2c3e50',
+                icon: '⚫',
+                images: [
+                    '/results/06494b78-7a5b-4ec1-aabe-48e5ad3ac81b.JPG',
+                    '/results/0748b420-2b32-4949-bc84-f3c2493b8eb7.JPG',
+                    '/results/080e5d48-eb3c-4347-8208-f1c46ddb7eee.JPG'
+                ],
+                symptom: { 
+                    zh: `🔍 菌瘿特征：
+• 菌瘿最初被灰白色薄膜包裹
+• 成熟后薄膜破裂，露出黑色粉末
+• 内部为黑色冬孢子团
+• 孢子堆大小不一，从米粒大到拳头大
+
+🔍 发病部位：
+• 果穗：最常见且危害最重
+• 雄穗：花器变形呈肿瘤状
+• 茎秆：形成大型肿瘤
+• 叶片：病斑呈疤状突起
+
+🔍 果穗症状：
+• 雌穗受害后部分或全部变成菌瘿
+• 菌瘿内充满黑色孢子粉
+• 苞叶被撑开，露出黑色肿块
+• 果穗轴扭曲变形
+
+🔍 茎叶症状：
+• 茎秆病斑呈椭圆形或长条形
+• 叶片病斑为灰白色小瘤状
+• 病组织后期变黑破裂
+• 产生大量黑粉传播`,
+                    en: `🔍 Gall Characteristics:
+• Galls initially covered by gray-white membrane
+• Mature galls rupture revealing black powder
+• Filled with black teliospore mass
+• Galls vary from rice grain to fist size
+
+🔍 Infection Sites:
+• Ears: most common and most damaging
+• Tassels: flowers deform to tumor-like shape
+• Stalks: form large tumors
+• Leaves: appear as raised scar-like spots
+
+🔍 Ear Symptoms:
+• Partial or entire ear becomes galls
+• Galls filled with black spore powder
+• Husk pushed open revealing black mass
+• Cob axis twisted and deformed`
+                },
+                impact: { 
+                    zh: `⚠️ 黑粉病虽不常见，但危害极大！
+
+📊 产量影响：
+• 果穗发病率通常5-15%
+• 严重时可达30%以上
+• 直接破坏籽粒造成绝收
+
+💔 特殊危害：
+• 病原菌可产生毒素
+• 影响人畜健康
+• 孢子粉对人呼吸道有刺激
+
+⚠️ 重要特点：
+• 不产生系统侵染
+• 局部侵染为主
+• 早期侵染危害更大`,
+                    en: `⚠️ Though uncommon, smut causes severe damage!
+
+📊 Yield Impact:
+• Ear infection rate usually 5-15%
+• Can reach 30%+ in severe cases
+• Directly destroys grains causing total loss
+
+💔 Special Hazards:
+• Pathogen produces toxins
+• Affects human and animal health
+• Spore powder irritates respiratory system
+
+⚠️ Important Characteristics:
+• No systemic infection
+• Mainly local infection
+• Early infection more damaging`
+                },
+                treatments: [
+                    { zh: '🔪 发现菌瘿及时用塑料袋套住摘除，带出田间销毁', en: 'Cover and remove galls with plastic bag, destroy outside field' },
+                    { zh: '🔪 摘除的菌瘿不能直接扔在田间', en: 'Removed galls cannot be left in field' },
+                    { zh: '🧪 用50%多菌灵可湿性粉剂500倍液喷雾保护', en: 'Spray 50% carbendazim WP 500x for protection' },
+                    { zh: '🌱 发病田块来年减少氮肥用量', en: 'Reduce nitrogen next season in infected fields' }
+                ],
+                prevention: { 
+                    zh: `🛡️ 预防为主：
+
+1️⃣ 减少初侵染源：
+• 彻底清除田间病残体
+• 实行3年以上轮作
+• 播种前进行种子处理
+
+2️⃣ 减少伤口：
+• 避免机械损伤植株
+• 防治好玉米螟等钻蛀害虫
+• 减少中耕造成的伤根
+
+3️⃣ 增强抗性：
+• 选用抗病品种
+• 合理施肥，增强抗病力
+• 及时排涝防旱`,
+                    en: `🛡️ Prevention First:
+
+1️⃣ Reduce Primary Inoculum:
+• Completely remove infected debris
+• Rotate crops for 3+ years
+• Treat seeds before sowing
+
+2️⃣ Reduce Wounds:
+• Avoid mechanical injury
+• Control borers and boring insects
+• Minimize root damage during cultivation
+
+3️⃣ Enhance Resistance:
+• Use resistant varieties
+• Balanced fertilization
+• Timely drainage and irrigation`
+                }
+            },
+            downy_mildew: {
+                id: 'downy_mildew',
+                name: { zh: '玉米霜霉病', en: 'Crazy Top Downy Mildew' },
+                nameEn: 'Crazy Top',
+                color: '#16a085',
+                icon: '🌧️',
+                images: [
+                    '/results/0bc8778c-50af-47d4-a426-92a5e542e61d.JPG',
+                    '/results/0c02ee49-38e1-47c1-84f0-25e6390b9e67.JPG',
+                    '/results/0c0f1196-c11e-48ae-8836-b147db0711fe.JPG'
+                ],
+                symptom: { 
+                    zh: `🔍 系统性感染症状：
+• 病原菌系统性侵染全株
+• 叶片褪绿黄化，沿叶脉扩展
+• 病叶变厚变硬，质地变脆
+• 叶表面产生灰白色霜霉状物
+
+🔍 叶片症状：
+• 初期为褪绿条纹或斑块
+• 后期变成黄白色条斑
+• 条斑沿叶脉呈带状分布
+• 严重时整叶变黄枯死
+
+🔍 植株异常：
+• 植株矮化，节间缩短
+• 顶部叶片丛生呈簇状
+• "疯顶"症状：穗部发育异常
+• 雄穗过度分枝或成簇状
+
+🔍 果穗受害：
+• 果穗发育不良或停止发育
+• 苞叶加长变形
+• 穗轴短缩或消失
+• 严重时果穗变成叶状`,
+                    en: `🔍 Systemic Infection Symptoms:
+• Systemic infection throughout plant
+• Leaf chlorosis and yellowing along veins
+• Leaves thicken, harden, become brittle
+• Gray-white mildew appears on surface
+
+🔍 Leaf Symptoms:
+• Initial chlorotic streaks or patches
+• Later become yellow-white stripes
+• Stripes distributed along veins
+• Severe cases entire leaf yellows and dies
+
+🔍 Plant Abnormalities:
+• Stunting, shortened internodes
+• Top leaves cluster in rosette
+• "Crazy top": ear development abnormal
+• Tassel over-branches or clusters`
+                },
+                impact: { 
+                    zh: `⚠️ 霜霉病是系统性毁灭性病害！
+
+📊 产量损失：
+• 轻病株减产30-50%
+• 重病株基本无收成
+• 严重时全田发病率达50%以上
+
+🌿 全株危害：
+• 导度组织被破坏
+• 养分运输受阻
+• 水分代谢失调
+• 光合作用严重下降
+
+💀 绝收风险：
+• "疯顶"株无法正常抽丝
+• 果穗无法形成或畸形
+• 抽出的花丝无法授粉
+• 最终导致绝收`,
+                    en: `⚠️ Downy mildew is a systemic devastating disease!
+
+📊 Yield Loss:
+• Light infected plants: 30-50% loss
+• Severe infected: near total loss
+• Severe field incidence can exceed 50%
+
+🌿 Whole Plant Damage:
+• Vascular tissue destroyed
+• Nutrient transport blocked
+• Water metabolism unbalanced
+• Photosynthesis severely reduced
+
+💀 Total Loss Risk:
+• "Crazy top" plants cannot silk normally
+• Ears cannot form or are malformed
+• Silks cannot pollinate
+• Leads to total crop failure`
+                },
+                treatments: [
+                    { zh: '💊 喷施25%甲霜灵可湿性粉剂500-600倍液', en: 'Spray 25% metalaxyl WP 500-600x' },
+                    { zh: '💊 喷施58%甲霜灵锰锌可湿性粉剂500倍液', en: 'Spray 58% metalaxyl-mancozeb WP 500x' },
+                    { zh: '💊 喷施72%霜脲氰锰锌可湿性粉剂600-800倍液', en: 'Spray 72% cymoxanil-mancozeb WP 600-800x' },
+                    { zh: '🧹 拔除重病株，带出田外销毁', en: 'Remove severely infected plants, destroy outside field' }
+                ],
+                prevention: { 
+                    zh: `🛡️ 霜霉病重在预防：
+
+1️⃣ 种植抗病品种：
+• 选用抗霜霉病的品种
+• 避免种植感病品种
+
+2️⃣ 种子处理：
+• 用甲霜灵拌种
+• 减少种子带菌
+
+3️⃣ 田间管理：
+• 避免低洼地种植
+• 加强排水防涝
+• 合理密植通风
+
+4️⃣ 早期监测：
+• 雨季加强巡查
+• 发现病株立即拔除
+• 控制浇水次数`,
+                    en: `🛡️ Prevention is key for downy mildew:
+
+1️⃣ Plant Resistant Varieties:
+• Select varieties resistant to downy mildew
+• Avoid susceptible varieties
+
+2️⃣ Seed Treatment:
+• Treat seeds with metalaxyl
+• Reduce seed-borne infection
+
+3️⃣ Field Management:
+• Avoid low-lying fields
+• Strengthen drainage
+• Proper density and ventilation
+
+4️⃣ Early Monitoring:
+• Increase inspection in rainy season
+• Remove infected plants immediately
+• Control irrigation frequency`
+                }
+            },
+            'fall-armyworm-larva': {
+                id: 'fall-armyworm-larva',
+                name: { zh: '草地贪夜蛾', en: 'Fall Armyworm' },
+                nameEn: 'Fall Armyworm',
+                color: '#c0392b',
+                icon: '🐛',
+                images: [
+                    '/results/093cdca4-c7a8-4e67-b356-40c02a31564b.JPG',
+                    '/results/09e29c40-a8a5-447b-a0f3-da92ba6392c3.JPG',
+                    '/results/0a784789-3acf-4aca-b3ad-0286ac4ff56c.JPG'
+                ],
+                symptom: { 
+                    zh: `🔍 幼虫形态特征：
+• 龄期分为6个龄期
+• 1-3龄幼虫体色淡绿色至黄绿色
+• 4-6龄幼虫体色变为深绿色、灰绿色至黑褐色
+• 头部有明显的倒"Y"形黄色纹
+• 腹部背面每节有4个黑色毛瘤
+
+🔍 取食危害特征：
+• 1-2龄幼虫啃食叶肉，留下透明表皮
+• 3龄后幼虫蚕食叶片，造成缺刻
+• 4-6龄进入暴食期，可将叶片吃光
+• 严重时只剩叶脉和叶柄
+
+🔍 排粪特征：
+• 幼虫排出的粪便呈颗粒状
+• 粪便颜色与取食组织颜色相近
+• 粪便常堆积在叶腋或虫孔附近
+• 高龄幼虫粪便较大
+
+🔍 发生时间：
+• 卵块多产于叶片背面
+• 孵化后幼虫先群集后分散
+• 昼伏夜出，白天隐藏于叶背
+• 阴天可全天取食`,
+                    en: `🔍 Larval Morphology:
+• 6 instars total
+• 1-3 instar: pale green to yellow-green
+• 4-6 instar: dark green, gray-green to black-brown
+• Distinctive inverted "Y" on head
+• 4 black tubercles on each abdominal segment
+
+🔍 Feeding Damage:
+• 1-2 instar: skeletonize leaves leaving transparent epidermis
+• 3rd instar+: chew notches in leaves
+• 4-6 instar enter gluttonous phase, can eat all leaves
+• Severe cases only veins and petioles remain
+
+🔍 Frass Characteristics:
+• Larval frass is granular
+• Color similar to tissue eaten
+• Frass accumulates at leaf axils
+• Older larvae produce larger frass`
+                },
+                impact: { 
+                    zh: `⚠️ 草地贪夜蛾是玉米的头号杀手！
+
+📊 危害程度：
+• 一头幼虫可危害5-10株玉米
+• 严重发生时每株有10-20头幼虫
+• 可将整片玉米地在3-5天内吃光
+
+💔 产量损失：
+• 造成的产量损失可达50-100%
+• 严重时导致绝收
+• 2019年侵入我国，当年危害面积超过1500万亩
+
+🌍 入侵特点：
+• 繁殖能力强：每雌产卵1000-2000粒
+• 迁飞能力强：一夜可迁飞100公里以上
+• 适应能力强：遍布我国各省玉米产区
+
+⚠️ 特别提醒：
+• 草地贪夜蛾是外来入侵物种
+• 2020年被列入国家一类农作物病虫害
+• 必须采取统防统治措施`,
+                    en: `⚠️ Fall armyworm is corn's #1 enemy!
+
+📊 Damage Level:
+• One larva can damage 5-10 corn plants
+• Severe cases: 10-20 larvae per plant
+• Can eat entire field in 3-5 days
+
+💔 Yield Loss:
+• Can cause 50-100% yield loss
+• Severe cases total crop failure
+• Invaded China in 2019, damaged 15M mu that year
+
+🌍 Invasion Characteristics:
+• Strong reproduction: 1000-2000 eggs per female
+• Strong flight: can fly 100+ km per night
+• Strong adaptation: found in all corn producing provinces
+
+⚠️ Warning:
+• FAW is an invasive species
+• Listed as national first-class crop pest in 2020
+• Must take unified control measures`
+                },
+                treatments: [
+                    { zh: '🐛 释放赤眼蜂：每亩放置5-8万头，分3次释放', en: 'Release Trichogramma: 50,000-80,000 per mu, 3 releases' },
+                    { zh: '🐛 喷施氯虫苯甲酰胺（康宽）3000-4000倍液', en: 'Spray chlorantraniliprole (Coragen) 3000-4000x' },
+                    { zh: '🐛 喷施乙基多杀菌素（艾绿士）1500-2000倍液', en: 'Spray spinosad (Tracer) 1500-2000x' },
+                    { zh: '💡 晚上用黑光灯或性诱剂诱杀成虫', en: 'Use black light or pheromone traps to kill adults at night' },
+                    { zh: '🔪 人工摘除卵块和幼虫密集的叶片', en: 'Manually remove egg masses and heavily infested leaves' }
+                ],
+                prevention: { 
+                    zh: `🛡️ 草地贪夜蛾综合防治：
+
+1️⃣ 监测预警：
+• 田间设置性诱剂监测点
+• 每日调查卵块和幼虫数量
+• 记录发生动态，及时预警
+
+2️⃣ 农业防治：
+• 调整播期，避开主害代
+• 间作套种，增加自然天敌
+• 及时中耕灭蛹
+
+3️⃣ 生物防治：
+• 释放赤眼蜂、寄生蜂
+• 喷施苏云金杆菌（Bt）生物农药
+• 保护利用瓢虫、草蛉等天敌
+
+4️⃣ 应急防治：
+• 抓住低龄幼虫高峰期施药
+• 优先使用生物农药和高效低毒农药
+• 组织专业化统防统治`,
+                    en: `🛡️ FAW Integrated Pest Management:
+
+1️⃣ Monitoring & Early Warning:
+• Set pheromone traps in field
+• Daily survey egg masses and larvae
+• Record dynamics, issue early warnings
+
+2️⃣ Agricultural Control:
+• Adjust planting date to avoid peak damage
+• Intercropping to increase natural enemies
+• Timely cultivation to kill pupae
+
+3️⃣ Biological Control:
+• Release Trichogramma and parasitic wasps
+• Spray Bt biopesticides
+• Protect and utilize ladybirds, lacewings
+
+4️⃣ Emergency Control:
+• Apply pesticides at peak of young larvae
+• Prioritize biopesticides and efficient low-toxicity pesticides
+• Organize unified professional control`
+                }
+            },
+            grey_leaf_spot: {
+                id: 'grey_leaf_spot',
+                name: { zh: '玉米灰斑病', en: 'Grey Leaf Spot' },
+                nameEn: 'Grey Leaf Spot',
+                color: '#7f8c8d',
+                icon: '🌫️',
+                images: [
+                    '/results/01297827-aa18-46a9-a649-0edac34845df.JPG',
+                    '/results/03300625-f96f-4e2b-83ee-d8795fe5e551.JPG',
+                    '/results/062e9ebf-7da5-4bc6-ab83-d3891df7b882.JPG'
+                ],
+                symptom: { 
+                    zh: `🔍 典型病斑特征：
+• 病斑为长方形至长椭圆形
+• 病斑两端呈平截状（重要识别点）
+• 病斑长度1-8厘米，宽度2-4毫米
+• 病斑颜色为灰色至灰褐色
+
+🔍 叶片症状发展：
+• 初期为褪绿小斑点
+• 逐渐扩展形成典型长方形病斑
+• 病斑扩展受叶脉限制
+• 严重时病斑可融合成片
+
+🔍 病斑质地：
+• 病斑中央较薄，颜色浅
+• 病斑边缘颜色深
+• 潮湿时病斑表面产生灰色霉层
+• 霉层为分生孢子和分生孢子梗
+
+🔍 发病规律：
+• 病原菌在秸秆上越冬
+• 条件适宜时产生分生孢子
+• 高温高湿扩展迅速
+• 低洼地、连作地发病重`,
+                    en: `🔍 Typical Lesion Characteristics:
+• Lesions are rectangular to long elliptical
+• Both ends are truncated (key identification point)
+• Lesion length 1-8cm, width 2-4mm
+• Color is gray to gray-brown
+
+🔍 Leaf Symptom Development:
+• Initial chlorotic spots
+• Gradually expand to typical rectangular lesions
+• Lesion expansion limited by leaf veins
+• Severe cases lesions merge into sheets
+
+🔍 Lesion Texture:
+• Center of lesion is thin and lighter
+• Edges are darker
+• Gray mold appears on surface when moist
+• Mold is conidia and conidiophores`
+                },
+                impact: { 
+                    zh: `⚠️ 灰斑病已成为玉米主产区重要病害！
+
+📊 产量损失：
+• 东北玉米产区发病面积超过3000万亩
+• 一般年份减产15-25%
+• 严重年份减产可达40%以上
+
+🌿 生理影响：
+• 叶片光合作用丧失60-80%
+• 叶片枯死提前20-30天
+• 籽粒灌浆不充分
+• 千粒重显著下降
+
+💰 经济损失：
+• 每亩损失产量50-200公斤
+• 品质下降，容重降低
+• 收获成本增加
+• 严重时果穗霉变`,
+                    en: `⚠️ Grey leaf spot has become major disease in corn regions!
+
+📊 Yield Loss:
+• Northeast China affected area exceeds 30M mu
+• Normal years: 15-25% loss
+• Severe years: 40%+ loss
+
+🌿 Physiological Impact:
+• Photosynthesis lost 60-80%
+• Leaves die 20-30 days early
+• Insufficient grain filling
+• Thousand kernel weight significantly reduced
+
+💰 Economic Loss:
+• Yield loss 50-200kg per mu
+• Quality decline, lower test weight
+• Increased harvest cost
+• Severe cases ear mold`
+                },
+                treatments: [
+                    { zh: '💊 喷施25%嘧菌酯悬浮剂1000-1500倍液', en: 'Spray 25% azoxystrobin SC 1000-1500x' },
+                    { zh: '💊 喷施50%异菌脲可湿性粉剂1000-1200倍液', en: 'Spray 50% iprodione WP 1000-1200x' },
+                    { zh: '💊 喷施18.7%吡唑醚菌酯·烯酰吡唑酯悬浮剂1500-2000倍液', en: 'Spray 18.7% pyraclostrobin·dimethomorph SC 1500-2000x' },
+                    { zh: '🧬 抽雄期是防治最佳时期，重点喷施中部叶片', en: 'Tasseling is best control time, focus on middle leaves' }
+                ],
+                prevention: { 
+                    zh: `🛡️ 灰斑病综合防治策略：
+
+1️⃣ 减少初侵染源：
+• 秸秆还田前要充分腐熟
+• 秋季深翻将秸秆埋入土中
+• 避免在病田连作玉米
+
+2️⃣ 品种选择：
+• 选用抗灰斑病品种
+• 农大108、郑单958等较抗病
+• 避免种植高感品种
+
+3️⃣ 栽培管理：
+• 与大豆、花生等作物轮作
+• 合理密植，每亩不超过4500株
+• 增施钾肥，提高抗病性
+• 及时排除田间积水
+
+4️⃣ 化学预防：
+• 大喇叭口期喷施保护剂
+• 抽雄前后加强监测
+• 发现病斑及时防治`,
+                    en: `🛡️ Grey Leaf Spot Integrated Management:
+
+1️⃣ Reduce Primary Inoculum:
+• Fully mature straw before returning to field
+• Deep plow to bury straw in autumn
+• Avoid continuous corn in infected fields
+
+2️⃣ Variety Selection:
+• Select resistant varieties
+• ND108, ZD958 relatively resistant
+• Avoid highly susceptible varieties
+
+3️⃣ Cultivation Management:
+• Rotate with soybeans, peanuts
+• Proper density under 4500 plants/mu
+• Increase potassium to enhance resistance
+• Drain field promptly
+
+4️⃣ Chemical Prevention:
+• Apply protectants at V12 stage
+• Strengthen monitoring around tasseling
+• Control promptly when lesions found`
+                }
+            },
+            'maize-streak-disease': {
+                id: 'maize-streak-disease',
+                name: { zh: '玉米条纹矮缩病', en: 'Maize Streak Disease' },
+                nameEn: 'Maize Streak Virus',
+                color: '#f1c40f',
+                icon: '⚡',
+                images: [
+                    '/results/0c420eda-3018-4c19-b2a4-9983bf1308b3.JPG',
+                    '/results/0c992cef-ea57-4718-99e9-5e70da817a3f.JPG',
+                    '/results/0d29e86e-9fd4-46f1-a013-d9836e3b14f0.JPG'
+                ],
+                symptom: { 
+                    zh: `🔍 典型条纹症状：
+• 叶片上出现褪绿黄色条纹
+• 条纹沿叶脉扩展，与叶脉平行
+• 条纹颜色由浅黄逐渐变为金黄色
+• 条纹宽度1-3毫米，可互相融合
+
+🔍 植株矮化症状：
+• 植株明显矮化，节间缩短
+• 株高仅为正常植株的1/3-2/3
+• 叶片丛生，呈簇状
+• 顶部叶片细小黄化
+
+🔍 果穗发育异常：
+• 果穗发育不良，穗小
+• 秃尖严重或不抽穗
+• 部分雌穗不能抽出
+• 籽粒稀少或无粒
+
+🔍 与其他病害区别：
+• 条纹从基部向叶尖发展
+• 叶脉之间组织褪绿
+• 叶脉本身保持绿色（对比）
+• 不会出现坏死斑`,
+                    en: `🔍 Typical Streak Symptoms:
+• Chlorotic yellow streaks on leaves
+• Streaks expand along veins, parallel to veins
+• Color changes from pale yellow to golden yellow
+• Streaks 1-3mm wide, can merge
+
+🔍 Stunting Symptoms:
+• Plant obviously stunted, shortened internodes
+• Plant height only 1/3-2/3 of normal
+• Leaves cluster in rosette
+• Top leaves small and yellow
+
+🔍 Ear Development Abnormal:
+• Poor ear development, small ears
+• Severe tip sterility or no ear emergence
+• Some ears cannot emerge
+• Few grains or no grains`
+                },
+                impact: { 
+                    zh: `⚠️ 条纹矮缩病是病毒病，危害极大！
+
+📊 产量损失：
+• 早期发病可造成80-100%损失
+• 中期发病损失50-70%
+• 晚期发病损失20-30%
+• 严重影响籽粒品质
+
+🌿 系统性危害：
+• 病原为病毒，系统性侵染
+• 破坏叶绿素，光合作用受阻
+• 养分合成严重下降
+• 植株生长发育停滞
+
+💀 绝收风险：
+• 严重矮化株无法抽穗
+• 抽出的穗也无法正常结实
+• 发病株率超过50%的田块基本无收
+• 该病可通过叶蝉传播，蔓延迅速`,
+                    en: `⚠️ Streak disease is a viral disease with great damage!
+
+📊 Yield Loss:
+• Early infection: 80-100% loss
+• Mid-stage infection: 50-70% loss
+• Late infection: 20-30% loss
+• Severely affects grain quality
+
+🌿 Systemic Damage:
+• Viral pathogen, systemic infection
+• Destroys chlorophyll, photosynthesis blocked
+• Nutrient synthesis severely reduced
+• Plant growth stops
+
+💀 Total Loss Risk:
+• Severely stunted plants cannot tassel
+• Even if tassels emerge, cannot set grain properly
+• Fields with 50%+ infection basically no harvest
+• Spread rapidly through leafhopper vectors`
+                },
+                treatments: [
+                    { zh: '🦗 喷施10%吡虫啉可湿性粉剂2000-3000倍液防治叶蝉', en: 'Spray 10% imidacloprid WP 2000-3000x to control leafhoppers' },
+                    { zh: '🦗 喷施25%噻虫嗪水分散粒剂3000-4000倍液', en: 'Spray 25% thiamethoxam WDG 3000-4000x' },
+                    { zh: '💊 喷施0.5%菇类蛋白多糖水剂300-500倍液', en: 'Spray 0.5% polysaccharide protein 300-500x' },
+                    { zh: '🧹 拔除重病株，带出田间销毁', en: 'Remove severely infected plants, destroy outside field' }
+                ],
+                prevention: { 
+                    zh: `🛡️ 以预防叶蝉为主：
+
+1️⃣ 控制传毒介体（关键）：
+• 播种前用内吸性杀虫剂拌种
+• 苗期喷施杀虫剂防治叶蝉
+• 发现叶蝉立即施药
+
+2️⃣ 农业防治：
+• 选用抗病品种
+• 调整播期，避开叶蝉高峰期
+• 清除田间杂草，减少叶蝉寄主
+
+3️⃣ 早期诊断：
+• 定期巡查，发现病株及时处理
+• 叶蝉迁飞高峰期加强监测
+• 建立病情监测点`,
+                    en: `🛡️ Focus on leafhopper prevention:
+
+1️⃣ Control Virus Vector (Key):
+• Treat seeds with systemic insecticides before sowing
+• Spray insecticides at seedling stage
+• Apply pesticides immediately when leafhoppers found
+
+2️⃣ Agricultural Prevention:
+• Select resistant varieties
+• Adjust planting date to avoid peak leafhopper
+• Remove weeds to reduce leafhopper hosts
+
+3️⃣ Early Diagnosis:
+• Regular inspection, remove infected plants promptly
+• Strengthen monitoring during leafhopper migration peak
+• Establish disease monitoring points`
+                }
+            },
+            'yellow-stem-borer': {
+                id: 'yellow-stem-borer',
+                name: { zh: '玉米螟（亚洲玉米螟）', en: 'Asian Corn Borer' },
+                nameEn: 'Asian Corn Borer',
+                color: '#f39c12',
+                icon: '🐝',
+                images: [
+                    '/results/0d4e6399-e6fd-4b0d-b422-07c6e23d236e.jpg',
+                    '/results/0d59b933-961d-4640-af92-02c467f91619.JPG',
+                    '/results/0d9f7dc5-92b0-4418-9172-0084bde03bfe.JPG'
+                ],
+                symptom: { 
+                    zh: `🔍 幼虫形态特征：
+• 幼虫体长20-30毫米
+• 幼虫体色为淡黄色或黄褐色
+• 头部为深褐色，有光泽
+• 各体节有褐色毛片
+
+🔍 钻蛀危害特征：
+• 幼虫孵化后从叶鞘缝隙钻入
+• 1-2龄幼虫主要危害心叶
+• 3龄后钻入茎秆内部取食
+• 茎秆内形成纵向隧道
+
+🔍 茎秆被害症状：
+• 蛀孔位于节间或叶鞘基部
+• 蛀孔圆形，直径2-3毫米
+• 蛀孔周围变黄褐色
+• 幼虫粪便从蛀孔排出
+
+🔍 其他危害部位：
+• 雄穗：花序受害折断
+• 雌穗：穗轴蛀食，影响授粉
+• 茎秆：易风折，造成倒伏`,
+                    en: `🔍 Larval Morphology:
+• Larvae length 20-30mm
+• Body color pale yellow to yellow-brown
+• Head is dark brown, glossy
+• Brown hair plates on each body segment
+
+🔍 Boring Damage Characteristics:
+• larvae hatch and bore through leaf sheath gaps
+• 1-2 instar mainly damage whorl leaves
+• 3rd instar+ bore into stalk interior
+• Form longitudinal tunnels inside stalk
+
+🔍 Stalk Damage Symptoms:
+• Bore holes at internodes or leaf sheath base
+• Bore holes round, 2-3mm diameter
+• Surrounding tissue turns yellow-brown
+• Frass expelled from bore holes`
+                },
+                impact: { 
+                    zh: `⚠️ 玉米螟是玉米最重要的害虫！
+
+📊 产量损失：
+• 一般年份减产10-20%
+• 严重年份减产20-30%
+• 每年全国损失玉米约100万吨
+
+🌿 产量影响：
+• 茎秆被蛀食，养分运输受阻
+• 易发生茎折，倒伏风险增加
+• 穗粒数减少，秃尖增长
+• 千粒重下降，品质降低
+
+💔 间接危害：
+• 玉米螟伤口易感染真菌
+• 产生霉菌毒素，影响食品安全
+• 茎秆质量下降，影响青贮品质
+• 增加收获难度
+
+⚠️ 发生规律：
+• 一年发生2-3代
+• 第一代危害春玉米
+• 第二、三代危害夏玉米`,
+                    en: `⚠️ Corn borer is the most important corn pest!
+
+📊 Yield Loss:
+• Normal years: 10-20% loss
+• Severe years: 20-30% loss
+• ~1 million tons lost nationwide annually
+
+🌿 Yield Impact:
+• Stalks bored, nutrient transport blocked
+• Increased lodging risk from stalk breakage
+• Reduced kernel number, longer tip sterility
+• Lower thousand kernel weight, reduced quality
+
+💔 Indirect Damage:
+• Borer wounds easily infected by fungi
+• Produces mycotoxins, affecting food safety
+• Stalk quality reduced, affects silage
+• Increases harvest difficulty
+
+⚠️ Occurrence Pattern:
+• 2-3 generations per year
+• First generation damages spring corn
+• 2nd-3rd generation damage summer corn`
+                },
+                treatments: [
+                    { zh: '🐛 释放赤眼蜂：每亩放置1-2万头，分2次释放', en: 'Release Trichogramma: 10,000-20,000 per mu, 2 releases' },
+                    { zh: '💉 颗粒剂灌心叶：每亩用3%辛硫磷颗粒2-3公斤', en: 'Granule application to whorl: 2-3kg 3% phoxim granules per mu' },
+                    { zh: '💊 喷施20%氯虫苯甲酰胺悬浮剂3000-4000倍液', en: 'Spray 20% chlorantraniliprole SC 3000-4000x' },
+                    { zh: '🔦 利用玉米螟性诱剂诱杀成虫', en: 'Use pheromone traps to kill adult moths' }
+                ],
+                prevention: { 
+                    zh: `🛡️ 玉米螟综合防治：
+
+1️⃣ 农业防治：
+• 秋季深翻灭茬，杀死越冬幼虫
+• 烧掉玉米秸秆，消除越冬虫源
+• 选用抗螟品种
+
+2️⃣ 生物防治（推荐）：
+• 释放赤眼蜂，生物防控
+• 喷施苏云金杆菌（Bt）制剂
+• 利用性诱剂诱杀成虫
+
+3️⃣ 物理防治：
+• 黑光灯诱杀成虫
+• 田间设置杀虫灯
+
+4️⃣ 化学防治：
+• 在心叶末期撒颗粒剂
+• 抽雄前喷施杀虫剂
+• 注意保护利用天敌`,
+                    en: `🛡️ Corn Borer Integrated Management:
+
+1️⃣ Agricultural Control:
+• Deep plow in autumn to kill overwintering larvae
+• Burn corn stover to eliminate overwintering sources
+• Select borer-resistant varieties
+
+2️⃣ Biological Control (Recommended):
+• Release Trichogramma for biological control
+• Spray Bt preparations
+• Use pheromone traps to kill adult moths
+
+3️⃣ Physical Control:
+• Black light traps to kill adult moths
+• Set insecticidal lamps in field
+
+4️⃣ Chemical Control:
+• Apply granules at late whorl stage
+• Spray insecticides before tasseling
+• Protect and utilize natural enemies`
+                }
+            },
+            'yellow-stem-borer-larva': {
+                id: 'yellow-stem-borer-larva',
+                name: { zh: '玉米螟幼虫', en: 'Asian Corn Borer Larva' },
+                nameEn: 'ACB Larva',
+                color: '#e67e22',
+                icon: '🟠',
+                images: [
+                    '/results/0dc497a5-c9bd-4b3d-9bae-139b314e3466.JPG',
+                    '/results/0dd8865e-844d-4287-bc6c-ed4cd33d4a2c.JPG',
+                    '/results/0e64a348-f994-4588-89e2-5a5b59390448.JPG'
+                ],
+                symptom: { 
+                    zh: `🔍 幼虫龄期特征：
+• 1龄：头壳宽约0.8毫米，体淡黄色
+• 2龄：头壳宽约1.2毫米，淡黄褐色
+• 3龄：头壳宽约2毫米，黄褐色
+• 4龄：头壳宽约2.8毫米，虫体明显粗大
+• 5龄：头壳宽约3.5毫米，老熟幼虫特征
+• 6龄：头壳宽约4毫米，完全成熟
+
+🔍 取食行为：
+• 初孵幼虫先群集在心叶内取食
+• 2-3天后转移到叶鞘内侧危害
+• 3龄后从叶鞘基部钻入茎秆
+• 钻蛀隧道纵向，长度5-15厘米
+
+🔍 危害过程：
+• 幼虫钻入茎秆后不再转移
+• 在茎秆内壁取食形成蛀道
+• 粪便排出蛀孔外
+• 被害茎秆生长受阻，易折断
+
+🔍 识别要点：
+• 蛀孔圆形，直径3毫米左右
+• 蛀孔边缘不整齐
+• 周围组织变黄褐色
+• 挤压被害部位可流出虫粪`,
+                    en: `🔍 Instar Characteristics:
+• 1st instar: head 0.8mm, pale yellow body
+• 2nd instar: head 1.2mm, pale yellow-brown
+• 3rd instar: head 2mm, yellow-brown
+• 4th instar: head 2.8mm, body obviously thicker
+• 5th instar: head 3.5mm, mature larva features
+• 6th instar: head 4mm, fully mature
+
+🔍 Feeding Behavior:
+• Newly hatched larvae aggregate in whorl to feed
+• 2-3 days later transfer to inner leaf sheath
+• 3rd instar+ bore through leaf sheath base
+• Longitudinal tunnels, 5-15cm long
+
+🔍 Damage Process:
+• After boring into stalk, larvae don't move
+• Feed on inner stalk wall forming tunnel
+• Frass expelled from bore holes
+• Damaged stalks stunted, easily broken
+
+🔍 Identification Points:
+• Bore holes round, ~3mm diameter
+• Hole edges irregular
+• Surrounding tissue turns yellow-brown
+• Pressing damaged part can squeeze out frass`
+                },
+                impact: { 
+                    zh: `⚠️ 玉米螟幼虫危害是造成损失的直接原因！
+
+📊 直接损失：
+• 每株1头幼虫减产约10%
+• 每株2头幼虫减产约20%
+• 每株3头以上减产可达30%
+
+🌿 植株危害：
+• 茎秆内部组织被破坏
+• 养分和水分运输受阻
+• 茎秆强度下降60-70%
+• 风折风险大幅增加
+
+💔 产量影响：
+• 穗粒数减少15-25%
+• 千粒重下降10-15%
+• 秃尖长度增加
+• 倒伏导致机械收获困难
+
+⚠️ 间接影响：
+• 螟虫伤口引发茎腐病
+• 玉米品质下降
+• 霉菌毒素超标
+• 增加贮藏期损失`,
+                    en: `⚠️ Corn borer larva damage is the direct cause of loss!
+
+📊 Direct Loss:
+• 1 larva per plant reduces yield ~10%
+• 2 larvae per plant reduces yield ~20%
+• 3+ larvae per plant can reduce yield 30%
+
+🌿 Plant Damage:
+• Internal stalk tissue destroyed
+• Nutrient and water transport blocked
+• Stalk strength reduced 60-70%
+• Lodging risk greatly increased
+
+💔 Yield Impact:
+• Kernel number reduced 15-25%
+• Thousand kernel weight down 10-15%
+• Tip sterility length increased
+• Lodging makes mechanical harvest difficult
+
+⚠️ Indirect Effects:
+• Borer wounds induce stalk rot
+• Corn quality reduced
+• Mycotoxin exceed standards
+• Increased storage losses`
+                },
+                treatments: [
+                    { zh: '💉 心叶期撒施辛硫磷颗粒剂，每亩2-3公斤', en: 'Apply phoxim granules at whorl stage, 2-3kg per mu' },
+                    { zh: '💊 喷施高效氯氟氰菊酯2000-3000倍液', en: 'Spray lambda-cyhalothrin 2000-3000x' },
+                    { zh: '🐛 释放赤眼蜂，每亩1-2万头', en: 'Release Trichogramma, 10,000-20,000 per mu' },
+                    { zh: '🧹 剪除被害茎秆，带出田外销毁', en: 'Cut and remove damaged stalks, destroy outside field' }
+                ],
+                prevention: { 
+                    zh: `🛡️ 玉米螟幼虫防治重点：
+
+1️⃣ 越冬防治（根本措施）：
+• 秋季彻底处理秸秆
+• 秸秆青贮或粉碎还田
+• 消灭越冬幼虫
+
+2️⃣ 播种期防治：
+• 选用抗虫品种
+• 种子包衣处理
+
+3️⃣ 苗期防治：
+• 清除田间杂草
+• 减少虫源
+
+4️⃣ 心叶期防治（关键期）：
+• 撒施颗粒剂到心叶
+• 此时幼虫在心叶内，易防治
+
+5️⃣ 穗期防治：
+• 喷施杀虫剂到雌穗
+• 保护花丝和籽粒`,
+                    en: `🛡️ Focus on Corn Borer Larva Control:
+
+1️⃣ Overwintering Control (Fundamental):
+• Thoroughly process stover in autumn
+• Silage or crush stover for returning
+• Eliminate overwintering larvae
+
+2️⃣ Sowing Period Control:
+• Select insect-resistant varieties
+• Seed coating treatment
+
+3️⃣ Seedling Stage Control:
+• Clear field weeds
+• Reduce pest source
+
+4️⃣ Whorl Stage Control (Critical Period):
+• Apply granules to whorl leaves
+• Larvae in whorl, easy to control
+
+5️⃣ Tasseling Stage Control:
+• Spray insecticide to ears
+• Protect silks and kernels`
+                }
+            }
+        };
+        
+        let currentLang = 'zh';
+        let currentDisease = null;
+        let chatHistory = [];
+        let voiceRecognition = null;
+        let isListening = false;
+        
+        function getUrlParam(name) {
+            const urlParams = new URLSearchParams(window.location.search);
+            return urlParams.get(name);
+        }
+        
+        function getDiseaseSVG(disease, type) {
+            const color = disease.color;
+            const icon = disease.icon;
+            if (type === 'leaf') {
+                return `<svg viewBox="0 0 200 200" width="100%" height="100%" style="border-radius:10px;">
+                    <defs>
+                        <linearGradient id="leafGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                            <stop offset="0%" style="stop-color:${color}33"/>
+                            <stop offset="100%" style="stop-color:${color}66"/>
+                        </linearGradient>
+                    </defs>
+                    <rect fill="url(#leafGrad)" width="200" height="200" rx="10"/>
+                    <text x="100" y="80" text-anchor="middle" font-size="50">${icon}</text>
+                    <text x="100" y="130" text-anchor="middle" font-size="14" fill="${color}" font-weight="bold">${disease.name.zh}</text>
+                    <text x="100" y="150" text-anchor="middle" font-size="11" fill="#666">点击查看详情 →</text>
+                </svg>`;
+            } else if (type === 'detail') {
+                return `<svg viewBox="0 0 200 200" width="100%" height="100%" style="border-radius:10px;">
+                    <defs>
+                        <linearGradient id="detailGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                            <stop offset="0%" style="stop-color:${color}44"/>
+                            <stop offset="100%" style="stop-color:${color}88"/>
+                        </linearGradient>
+                    </defs>
+                    <rect fill="url(#detailGrad)" width="200" height="200" rx="10"/>
+                    <circle cx="100" cy="85" r="35" fill="${color}" opacity="0.3"/>
+                    <text x="100" y="95" text-anchor="middle" font-size="40">${icon}</text>
+                    <text x="100" y="145" text-anchor="middle" font-size="13" fill="${color}" font-weight="bold">${disease.nameEn}</text>
+                    <text x="100" y="165" text-anchor="middle" font-size="10" fill="#666">详细症状描述</text>
+                </svg>`;
+            } else {
+                return `<svg viewBox="0 0 200 200" width="100%" height="100%" style="border-radius:10px;">
+                    <defs>
+                        <linearGradient id="procGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                            <stop offset="0%" style="stop-color:${color}22"/>
+                            <stop offset="100%" style="stop-color:${color}55"/>
+                        </linearGradient>
+                    </defs>
+                    <rect fill="url(#procGrad)" width="200" height="200" rx="10"/>
+                    <text x="100" y="75" text-anchor="middle" font-size="45">${icon}</text>
+                    <text x="100" y="115" text-anchor="middle" font-size="12" fill="#333" font-weight="500">${disease.name.zh}</text>
+                    <rect x="40" y="130" width="120" height="8" rx="4" fill="${color}44"/>
+                    <rect x="40" y="130" width="60" height="8" rx="4" fill="${color}"/>
+                    <text x="100" y="160" text-anchor="middle" font-size="10" fill="#666">防治措施建议</text>
+                </svg>`;
+            }
+        }
+        
+        function loadDisease() {
+            const diseaseId = getUrlParam('disease') || 'healthy';
+            currentDisease = diseaseData[diseaseId] || diseaseData.healthy;
+            
+            document.title = currentDisease.name[currentLang] + ' - 玉米病害详情';
+            
+            document.getElementById('diseaseTitle').innerHTML = 
+                `<span style="color: ${currentDisease.color}">${currentDisease.name[currentLang]}</span>`;
+            document.getElementById('diseaseSubtitle').textContent = currentDisease.nameEn;
+            document.getElementById('diseaseBadge').textContent = currentDisease.nameEn;
+            document.getElementById('diseaseBadge').style.background = currentDisease.color;
+            
+            const gallery = document.getElementById('imageGallery');
+            const captions = {
+                zh: ['📷 病害叶片症状', '🔍 发病部位细节', '💡 病害发展过程'],
+                en: ['📷 Leaf Symptoms', '🔍 Infected Area Detail', '💡 Disease Development']
+            };
+            const imageTypes = ['leaf', 'detail', 'process'];
+            gallery.innerHTML = [0, 1, 2].map((idx) => `
+                <div class="gallery-item">
+                    <div class="disease-image" style="background: linear-gradient(135deg, ${currentDisease.color}22, ${currentDisease.color}44);">
+                        ${currentDisease.images && currentDisease.images[idx] 
+                            ? `<img src="${currentDisease.images[idx]}" alt="${currentDisease.name[currentLang]}" style="width:100%;height:100%;object-fit:cover;border-radius:10px;" onerror="this.style.display='none';this.nextElementSibling.style.display='flex';">` 
+                            : ''}
+                        <span class="disease-icon" style="${currentDisease.images && currentDisease.images[idx] ? 'display:none;' : ''}">
+                            ${getDiseaseSVG(currentDisease, imageTypes[idx])}
+                        </span>
+                    </div>
+                    <div class="caption">${captions[currentLang][idx]}</div>
+                </div>
+            `).join('');
+            
+            document.getElementById('symptomDesc').textContent = currentDisease.symptom[currentLang];
+            document.getElementById('impactDesc').textContent = currentDisease.impact[currentLang];
+            
+            const treatmentList = document.getElementById('treatmentList');
+            treatmentList.innerHTML = currentDisease.treatments.map((t, i) => `
+                <li>
+                    <span class="num">${i + 1}</span>
+                    <span>${t[currentLang]}</span>
+                </li>
+            `).join('');
+            
+            document.getElementById('preventionDesc').textContent = currentDisease.prevention[currentLang];
+            
+            loadRelatedDiseases(diseaseId);
+            loadSuggestions(diseaseId);
+        }
+        
+        function loadRelatedDiseases(currentId) {
+            const related = Object.values(diseaseData)
+                .filter(d => d.id !== currentId)
+                .slice(0, 4);
+            
+            const grid = document.getElementById('relatedGrid');
+            grid.innerHTML = related.map(d => `
+                <a href="disease_detail.html?disease=${d.id}" class="related-card">
+                    <h5 style="color: ${d.color}">${d.icon} ${d.name[currentLang]}</h5>
+                    <p>${d.nameEn}</p>
+                </a>
+            `).join('');
+        }
+        
+        function loadSuggestions(diseaseId) {
+            const suggestions = {
+                healthy: ['如何保持玉米健康？', '什么时候施肥最好？', '有哪些病害需要注意？'],
+                Blight: ['枯萎病用什么药？', '如何预防枯萎病？', '枯萎病会传染吗？'],
+                brown_spot: ['褐斑病用什么药？', '褐斑病影响产量吗？', '如何治疗褐斑病？'],
+                corn_rust: ['锈病用什么杀菌剂？', '锈病会蔓延吗？', '如何预防锈病？'],
+                corn_smut: ['黑粉病能吃吗？', '黑粉病怎么治疗？', '黑粉病会传染吗？'],
+                downy_mildew: ['霜霉病用什么药？', '霜霉病怎么预防？', '霜霉病会影响产量吗？'],
+                'fall-armyworm-larva': ['粘虫用什么农药？', '粘虫怎么防治？', '粘虫的天敌是什么？'],
+                grey_leaf_spot: ['灰斑病用什么药？', '灰斑病怎么预防？', '灰斑病影响产量吗？'],
+                'maize-streak-disease': ['条纹病怎么防治？', '条纹病会传染吗？', '如何预防条纹病？'],
+                'yellow-stem-borer': ['黄螟怎么防治？', '黄螟用什么药？', '黄螟会影响产量吗？'],
+                'yellow-stem-borer-larva': ['黄螟幼虫怎么防治？', '用什么农药？', '如何预防黄螟？']
+            };
+            
+            const suggs = suggestions[diseaseId] || suggestions.healthy;
+            document.getElementById('suggestions').innerHTML = suggs.map(s => 
+                `<button class="suggestion-btn" onclick="askSuggestion('${s}')">${s}</button>`
+            ).join('');
+        }
+        
+        function askSuggestion(text) {
+            document.getElementById('chatInput').value = text;
+            sendMessage();
+        }
+        
+        function scrollToChat() {
+            document.getElementById('aiChatBox').scrollIntoView({ behavior: 'smooth' });
+        }
+        
+        function addMessage(role, content) {
+            const messages = document.getElementById('chatMessages');
+            const div = document.createElement('div');
+            div.className = `chat-message ${role}`;
+            div.innerHTML = `<div class="bubble">${content}</div>`;
+            messages.appendChild(div);
+            messages.scrollTop = messages.scrollHeight;
+        }
+        
+        function showLoading() {
+            const messages = document.getElementById('chatMessages');
+            const div = document.createElement('div');
+            div.className = 'chat-message ai';
+            div.id = 'loadingMsg';
+            div.innerHTML = `
+                <div class="loading-indicator">
+                    <div class="loading-dots">
+                        <span></span><span></span><span></span>
+                    </div>
+                    <span>AI思考中...</span>
+                </div>
+            `;
+            messages.appendChild(div);
+            messages.scrollTop = messages.scrollHeight;
+        }
+        
+        function removeLoading() {
+            const loading = document.getElementById('loadingMsg');
+            if (loading) loading.remove();
+        }
+        
+        function sendMessage() {
+            const input = document.getElementById('chatInput');
+            const message = input.value.trim();
+            if (!message) return;
+            
+            addMessage('user', message);
+            input.value = '';
+            chatHistory.push({ role: 'user', content: message });
+            
+            showLoading();
+            
+            fetch('http://localhost:5004/chat-with-ai', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    message: message,
+                    context: { 
+                        history: chatHistory,
+                        topic: currentDisease ? currentDisease.id : null
+                    },
+                    language: currentLang
+                })
+            })
+            .then(res => res.json())
+            .then(data => {
+                removeLoading();
+                if (data.status === 'success') {
+                    addMessage('ai', data.response);
+                    chatHistory.push({ role: 'assistant', content: data.response });
+                } else {
+                    addMessage('ai', '抱歉，发生了错误：' + (data.error || '未知错误'));
+                }
+            })
+            .catch(err => {
+                removeLoading();
+                addMessage('ai', '网络连接失败，请稍后再试。');
+            });
+        }
+        
+        function toggleVoice() {
+            if (!voiceRecognition) {
+                const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+                voiceRecognition = new SpeechRecognition();
+                voiceRecognition.continuous = false;
+                voiceRecognition.interimResults = true;
+                
+                voiceRecognition.onstart = () => {
+                    isListening = true;
+                    document.getElementById('voiceBtn').classList.add('listening');
+                };
+                
+                voiceRecognition.onresult = (event) => {
+                    const transcript = event.results[0][0].transcript;
+                    document.getElementById('chatInput').value = transcript;
+                    if (event.results[0].isFinal) {
+                        sendMessage();
+                    }
+                };
+                
+                voiceRecognition.onend = () => {
+                    isListening = false;
+                    document.getElementById('voiceBtn').classList.remove('listening');
+                };
+            }
+            
+            if (isListening) {
+                voiceRecognition.stop();
+            } else {
+                voiceRecognition.lang = currentLang === 'zh' ? 'zh-CN' : 'en-US';
+                voiceRecognition.start();
+            }
+        }
+        
+        document.addEventListener('DOMContentLoaded', loadDisease);
+    </script>
+</body>
+</html>

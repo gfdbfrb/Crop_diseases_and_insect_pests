@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>语音识别测试</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            line-height: 1.6;
+            margin: 20px;
+            background-color: #f4f4f4;
+        }
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        h1 {
+            color: #333;
+            text-align: center;
+        }
+        .test-section {
+            margin: 20px 0;
+            padding: 15px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+        }
+        .test-case {
+            margin: 10px 0;
+            padding: 10px;
+            background: #f9f9f9;
+            border-radius: 4px;
+        }
+        .test-result {
+            margin-top: 10px;
+            padding: 10px;
+            border-radius: 4px;
+        }
+        .pass {
+            background-color: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+        .fail {
+            background-color: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+        button {
+            padding: 8px 16px;
+            margin: 5px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+        .start-btn {
+            background-color: #4CAF50;
+            color: white;
+        }
+        .stop-btn {
+            background-color: #f44336;
+            color: white;
+        }
+        .status {
+            margin: 10px 0;
+            padding: 10px;
+            border-radius: 4px;
+            background-color: #e2e3e5;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>语音识别多场景测试</h1>
+        
+        <div class="test-section">
+            <h2>测试说明</h2>
+            <p>本测试脚本用于测试语音识别功能在不同场景下的表现，包括：</p>
+            <ul>
+                <li>正常语速命令</li>
+                <li>快速语速命令</li>
+                <li>慢速语速命令</li>
+                <li>模糊发音命令</li>
+                <li>带背景噪音的命令</li>
+            </ul>
+        </div>
+        
+        <div class="test-section">
+            <h2>测试状态</h2>
+            <div class="status" id="status">
+                准备就绪
+            </div>
+        </div>
+        
+        <div class="test-section">
+            <h2>测试用例</h2>
+            
+            <div class="test-case">
+                <h3>1. 正常语速命令</h3>
+                <p>测试命令："打开图片上传"</p>
+                <button class="start-btn" onclick="runTest('正常语速命令', '打开图片上传')">开始测试</button>
+                <div class="test-result" id="result1"></div>
+            </div>
+            
+            <div class="test-case">
+                <h3>2. 快速语速命令</h3>
+                <p>测试命令："快速说打开摄像头"</p>
+                <button class="start-btn" onclick="runTest('快速语速命令', '快速说打开摄像头')">开始测试</button>
+                <div class="test-result" id="result2"></div>
+            </div>
+            
+            <div class="test-case">
+                <h3>3. 慢速语速命令</h3>
+                <p>测试命令："慢 慢 说 开始 检测"</p>
+                <button class="start-btn" onclick="runTest('慢速语速命令', '慢 慢 说 开始 检测')">开始测试</button>
+                <div class="test-result" id="result3"></div>
+            </div>
+            
+            <div class="test-case">
+                <h3>4. 模糊发音命令</h3>
+                <p>测试命令："打开涂片上传"（图片的模糊发音）</p>
+                <button class="start-btn" onclick="runTest('模糊发音命令', '打开涂片上传')">开始测试</button>
+                <div class="test-result" id="result4"></div>
+            </div>
+            
+            <div class="test-case">
+                <h3>5. 带背景噪音的命令</h3>
+                <p>测试命令："开始检测"（模拟背景噪音）</p>
+                <button class="start-btn" onclick="runTest('带背景噪音的命令', '开始检测')">开始测试</button>
+                <div class="test-result" id="result5"></div>
+            </div>
+        </div>
+        
+        <div class="test-section">
+            <h2>测试结果汇总</h2>
+            <div id="summary"></div>
+        </div>
+    </div>
+    
+    <script>
+        let recognition;
+        let isListening = false;
+        let currentTest = null;
+        let testResults = [];
+        
+        // 初始化语音识别
+        function initVoiceRecognition() {
+            if (!('webkitSpeechRecognition' in window) && !('SpeechRecognition' in window)) {
+                document.getElementById('status').textContent = '浏览器不支持语音识别';
+                return false;
+            }
+            
+            recognition = new (window.SpeechRecognition || window.webkitSpeechRecognition)();
+            recognition.continuous = false;
+            recognition.interimResults = true;
+            recognition.maxAlternatives = 5;
+            recognition.lang = 'zh-CN';
+            
+            recognition.onstart = function() {
+                isListening = true;
+                document.getElementById('status').textContent = '正在监听...';
+            };
+            
+            recognition.onresult = function(event) {
+                const transcript = event.results[0][0].transcript;
+                const confidence = event.results[0][0].confidence;
+                
+                if (currentTest) {
+                    processTestResult(currentTest, transcript, confidence);
+                }
+            };
+            
+            recognition.onerror = function(event) {
+                document.getElementById('status').textContent = '错误: ' + event.error;
+                isListening = false;
+            };
+            
+            recognition.onend = function() {
+                isListening = false;
+                document.getElementById('status').textContent = '监听结束';
+            };
+            
+            return true;
+        }
+        
+        // 运行测试
+        function runTest(testName, expectedCommand) {
+            if (!recognition) {
+                if (!initVoiceRecognition()) {
+                    return;
+                }
+            }
+            
+            currentTest = {
+                name: testName,
+                expected: expectedCommand,
+                id: testResults.length + 1
+            };
+            
+            document.getElementById('status').textContent = `开始测试: ${testName}`;
+            
+            // 开始语音识别
+            recognition.start();
+        }
+        
+        // 处理测试结果
+        function processTestResult(test, transcript, confidence) {
+            const resultDiv = document.getElementById(`result${test.id}`);
+            
+            // 模拟命令处理
+            const processedCommand = preprocessCommand(transcript);
+            const matchResult = matchCommand(processedCommand);
+            
+            let result = {
+                test: test.name,
+                expected: test.expected,
+                actual: transcript,
+                confidence: (confidence * 100).toFixed(2),
+                matched: matchResult.matched,
+                command: matchResult.command
+            };
+            
+            testResults.push(result);
+            
+            // 显示结果
+            if (matchResult.matched) {
+                resultDiv.innerHTML = `
+                    <div class="pass">
+                        <strong>测试通过</strong><br>
+                        期望命令: ${test.expected}<br>
+                        实际识别: ${transcript}<br>
+                        置信度: ${(confidence * 100).toFixed(2)}%<br>
+                        匹配命令: ${matchResult.command}
+                    </div>
+                `;
+            } else {
+                resultDiv.innerHTML = `
+                    <div class="fail">
+                        <strong>测试失败</strong><br>
+                        期望命令: ${test.expected}<br>
+                        实际识别: ${transcript}<br>
+                        置信度: ${(confidence * 100).toFixed(2)}%
+                    </div>
+                `;
+            }
+            
+            // 更新汇总
+            updateSummary();
+            
+            currentTest = null;
+        }
+        
+        // 预处理命令
+        function preprocessCommand(command) {
+            let processed = command.toLowerCase();
+            processed = processed.replace(/[.,!?;:()]/g, '');
+            processed = processed.trim().replace(/\s+/g, ' ');
+            
+            const commonExpressions = {
+                '请帮我': '',
+                '麻烦你': '',
+                '能不能': '',
+                '可不可以': '',
+                '帮我': '',
+                'please': '',
+                'could you': '',
+                'can you': '',
+                'would you': ''
+            };
+            
+            for (const [expr, replacement] of Object.entries(commonExpressions)) {
+                processed = processed.replace(new RegExp(expr, 'gi'), replacement);
+            }
+            
+            return processed.trim();
+        }
+        
+        // 命令匹配
+        function matchCommand(command) {
+            const voiceCommands = {
+                upload_image: ['图片', '上传图片', 'image', 'upload image', '照片', '上传照片', 'photo', 'upload photo', '相片', '上传相片', 'picture', 'upload picture'],
+                open_camera: ['打开摄像头', '开启摄像头', '启动摄像头', 'open camera', 'start camera', 'turn on camera', '打开相机', '开启相机', '启动相机'],
+                start_detection: ['开始检测', '检测', 'start detection', 'detect', '开始分析', '分析', 'start analysis', 'analyze', '开始识别', '识别', 'start identify', 'identify', '开始诊断', '诊断']
+            };
+            
+            for (const [commandId, keywords] of Object.entries(voiceCommands)) {
+                for (const keyword of keywords) {
+                    if (command.includes(keyword.toLowerCase())) {
+                        return { matched: true, command: commandId };
+                    }
+                }
+            }
+            
+            return { matched: false, command: null };
+        }
+        
+        // 更新测试汇总
+        function updateSummary() {
+            const summaryDiv = document.getElementById('summary');
+            const totalTests = testResults.length;
+            const passedTests = testResults.filter(r => r.matched).length;
+            const accuracy = totalTests > 0 ? (passedTests / totalTests * 100).toFixed(2) : 0;
+            
+            summaryDiv.innerHTML = `
+                <h3>测试统计</h3>
+                <p>总测试数: ${totalTests}</p>
+                <p>通过测试: ${passedTests}</p>
+                <p>准确率: ${accuracy}%</p>
+            `;
+        }
+        
+        // 初始化
+        window.onload = function() {
+            initVoiceRecognition();
+        };
+    </script>
+</body>
+</html>

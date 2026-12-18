@@ -1,0 +1,32 @@
+# 数据集（969MB，过大不上传）
+玉米病虫害数据集/
+
+# Python 虚拟环境与缓存
+.venv/
+venv/
+__pycache__/
+*.pyc
+.idea/
+
+# 运行产物（输出视频、训练日志、检测结果）
+results/
+runs/
+logs/
+history/
+reports/
+uploads/
+training_data/
+
+# 大文件与临时文件（预训练权重可由官方下载，85MB 训练权重过大）
+*.partial
+*.mp4
+*.avi
+yolov8s.pt
+yolov8s.pt.*.partial
+runs/**/*.pt
+# 保留 6MB 训练好的模型权重（运行系统必需）
+!玉米病害检测系统项目代码/weights/*.pt
+
+# 系统文件
+Thumbs.db
+.DS_Store

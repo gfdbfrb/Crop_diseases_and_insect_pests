@@ -1,0 +1,401 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>玉米病害实时检测</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f0f2f5;
+            color: #333;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        
+        h1 {
+            text-align: center;
+            color: #2c5aa0;
+            margin-bottom: 30px;
+        }
+        
+        .camera-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            margin-bottom: 30px;
+        }
+        
+        .camera-wrapper {
+            position: relative;
+            width: 800px;
+            height: 600px;
+            background-color: #000;
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+        }
+        
+        #cameraVideo {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+        
+        #cameraCanvas {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+        }
+        
+        .controls {
+            display: flex;
+            gap: 10px;
+            margin-top: 20px;
+        }
+        
+        button {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: bold;
+            transition: all 0.3s ease;
+        }
+        
+        #startCameraBtn {
+            background-color: #4CAF50;
+            color: white;
+        }
+        
+        #startCameraBtn:hover {
+            background-color: #45a049;
+        }
+        
+        #startDetectionBtn {
+            background-color: #2196F3;
+            color: white;
+        }
+        
+        #startDetectionBtn:hover {
+            background-color: #0b7dda;
+        }
+        
+        #stopDetectionBtn {
+            background-color: #f44336;
+            color: white;
+            display: none;
+        }
+        
+        #stopDetectionBtn:hover {
+            background-color: #da190b;
+        }
+        
+        .results-container {
+            background-color: white;
+            border-radius: 10px;
+            padding: 20px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+        }
+        
+        h2 {
+            color: #2c5aa0;
+            margin-bottom: 15px;
+        }
+        
+        #detectionResults {
+            margin-top: 15px;
+        }
+        
+        .result-item {
+            background-color: #f8f9fa;
+            padding: 10px;
+            border-radius: 5px;
+            margin-bottom: 10px;
+            border-left: 4px solid #2196F3;
+        }
+        
+        .history-container {
+            margin-top: 30px;
+            background-color: white;
+            border-radius: 10px;
+            padding: 20px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+        }
+        
+        #historyList {
+            margin-top: 15px;
+        }
+        
+        .history-item {
+            background-color: #f8f9fa;
+            padding: 10px;
+            border-radius: 5px;
+            margin-bottom: 10px;
+            border-left: 4px solid #4CAF50;
+            cursor: pointer;
+        }
+        
+        .history-item:hover {
+            background-color: #e9ecef;
+        }
+        
+        .status {
+            margin-top: 10px;
+            text-align: center;
+            font-weight: bold;
+            color: #666;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>玉米病害实时检测系统</h1>
+        
+        <div class="camera-container">
+            <div class="camera-wrapper">
+                <video id="cameraVideo" autoplay playsinline></video>
+                <canvas id="cameraCanvas"></canvas>
+            </div>
+            <div class="controls">
+                <button id="startCameraBtn">打开摄像头</button>
+                <button id="startDetectionBtn">开始检测</button>
+                <button id="stopDetectionBtn">停止检测</button>
+            </div>
+            <div class="status" id="statusText">就绪</div>
+        </div>
+        
+        <div class="results-container">
+            <h2>检测结果</h2>
+            <div id="detectionResults"></div>
+        </div>
+        
+        <div class="history-container">
+            <h2>历史记录</h2>
+            <div id="historyList"></div>
+        </div>
+    </div>
+    
+    <script>
+        let cameraStream = null;
+        let detectionInterval = null;
+        let cameraDetectionController = null;
+        let lastDetectionTime = 0;
+        const detectionIntervalMs = 300; // 每300ms检测一次，约3fps
+        
+        // 打开摄像头
+        document.getElementById('startCameraBtn').addEventListener('click', async () => {
+            try {
+                const constraints = {
+                    video: {
+                        width: { ideal: 800 },
+                        height: { ideal: 600 },
+                        facingMode: 'environment'
+                    }
+                };
+                
+                cameraStream = await navigator.mediaDevices.getUserMedia(constraints);
+                const video = document.getElementById('cameraVideo');
+                video.srcObject = cameraStream;
+                
+                document.getElementById('statusText').textContent = '摄像头已打开';
+                document.getElementById('startCameraBtn').disabled = true;
+                document.getElementById('startDetectionBtn').disabled = false;
+            } catch (error) {
+                console.error('无法访问摄像头:', error);
+                document.getElementById('statusText').textContent = '无法访问摄像头，请检查权限设置';
+            }
+        });
+        
+        // 开始检测
+        document.getElementById('startDetectionBtn').addEventListener('click', () => {
+            startCameraDetection();
+        });
+        
+        // 停止检测
+        document.getElementById('stopDetectionBtn').addEventListener('click', () => {
+            stopCameraDetection();
+        });
+        
+        function startCameraDetection() {
+            const video = document.getElementById('cameraVideo');
+            const canvas = document.getElementById('cameraCanvas');
+            const ctx = canvas.getContext('2d');
+            
+            canvas.width = video.videoWidth;
+            canvas.height = video.videoHeight;
+            
+            document.getElementById('startDetectionBtn').style.display = 'none';
+            document.getElementById('stopDetectionBtn').style.display = 'inline-block';
+            document.getElementById('statusText').textContent = '正在检测...';
+            
+            function detectFrame() {
+                const now = Date.now();
+                if (now - lastDetectionTime > detectionIntervalMs) {
+                    lastDetectionTime = now;
+                    
+                    ctx.drawImage(video, 0, 0);
+                    const imageData = canvas.toDataURL('image/jpeg', 0.7); // 降低图像质量，提高传输速度
+                    
+                    // 取消未完成的请求
+                    if (cameraDetectionController) {
+                        cameraDetectionController.abort();
+                    }
+                    cameraDetectionController = new AbortController();
+                    
+                    fetch('http://localhost:5002/detect-camera', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json'
+                        },
+                        body: JSON.stringify({
+                            image: imageData,
+                            language: 'zh'
+                        }),
+                        signal: cameraDetectionController.signal
+                    })
+                    .then(response => response.json())
+                    .then(data => {
+                        if (data.status === 'success') {
+                            displayResults(data);
+                            drawBoundingBoxes(data.detections, ctx, canvas.width, canvas.height);
+                        }
+                    })
+                    .catch(error => {
+                        if (error.name !== 'AbortError') {
+                            console.error('检测错误:', error);
+                        }
+                    });
+                }
+                
+                if (detectionInterval) {
+                    requestAnimationFrame(detectFrame);
+                }
+            }
+            
+            detectionInterval = true;
+            requestAnimationFrame(detectFrame);
+        }
+        
+        function stopCameraDetection() {
+            if (detectionInterval) {
+                detectionInterval = false;
+                
+                // 取消任何未完成的请求
+                if (cameraDetectionController) {
+                    cameraDetectionController.abort();
+                    cameraDetectionController = null;
+                }
+            }
+            
+            document.getElementById('startDetectionBtn').style.display = 'inline-block';
+            document.getElementById('stopDetectionBtn').style.display = 'none';
+            document.getElementById('statusText').textContent = '检测已停止';
+            
+            // 清除画布
+            const canvas = document.getElementById('cameraCanvas');
+            const ctx = canvas.getContext('2d');
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+        }
+        
+        function displayResults(data) {
+            const resultsDiv = document.getElementById('detectionResults');
+            let resultHTML = '';
+            
+            if (data.detections.length > 0) {
+                data.detections.forEach((det, index) => {
+                    resultHTML += `
+                        <div class="result-item">
+                            <p><strong>病害类型:</strong> ${det.chinese_class}</p>
+                            <p><strong>置信度:</strong> ${(det.confidence * 100).toFixed(2)}%</p>
+                        </div>
+                    `;
+                });
+            } else {
+                resultHTML = '<p>未检测到病害</p>';
+            }
+            
+            resultsDiv.innerHTML = resultHTML;
+        }
+        
+        function drawBoundingBoxes(detections, ctx, width, height) {
+            // 清除画布
+            ctx.clearRect(0, 0, width, height);
+            
+            detections.forEach(det => {
+                const [x1, y1, x2, y2] = det.bbox;
+                const confidence = det.confidence;
+                const className = det.chinese_class;
+                
+                // 绘制边界框
+                ctx.strokeStyle = '#ff0000';
+                ctx.lineWidth = 2;
+                ctx.strokeRect(x1, y1, x2 - x1, y2 - y1);
+                
+                // 绘制标签
+                ctx.fillStyle = '#ff0000';
+                ctx.font = '14px Arial';
+                ctx.fillText(`${className} ${(confidence * 100).toFixed(1)}%`, x1, y1 - 5);
+            });
+        }
+        
+        // 加载历史记录
+        function loadHistory() {
+            const historyList = document.getElementById('historyList');
+            historyList.innerHTML = '<p>加载历史记录中...</p>';
+            
+            fetch('http://localhost:5002/get-history')
+                .then(response => response.json())
+                .then(data => {
+                    if (data.status === 'success') {
+                        if (data.history.length > 0) {
+                            let historyHTML = '';
+                            data.history.forEach(item => {
+                                const date = new Date(item.datetime);
+                                const formattedDate = date.toLocaleString();
+                                const detectionCount = item.detections.length;
+                                
+                                historyHTML += `
+                                    <div class="history-item">
+                                        <p><strong>时间:</strong> ${formattedDate}</p>
+                                        <p><strong>检测到的病害数:</strong> ${detectionCount}</p>
+                                        ${detectionCount > 0 ? `<p><strong>主要病害:</strong> ${item.detections[0].chinese_class}</p>` : ''}
+                                    </div>
+                                `;
+                            });
+                            historyList.innerHTML = historyHTML;
+                        } else {
+                            historyList.innerHTML = '<p>暂无历史记录</p>';
+                        }
+                    } else {
+                        historyList.innerHTML = '<p>加载历史记录失败</p>';
+                    }
+                })
+                .catch(error => {
+                    console.error('加载历史记录错误:', error);
+                    historyList.innerHTML = '<p>加载历史记录失败</p>';
+                });
+        }
+        
+        // 页面加载时加载历史记录
+        window.onload = loadHistory;
+        
+        // 每30秒刷新一次历史记录
+        setInterval(loadHistory, 30000);
+    </script>
+</body>
+</html>

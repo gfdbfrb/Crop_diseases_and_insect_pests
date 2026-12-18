@@ -1,0 +1,14 @@
+# 项目依赖
+fastapi==0.111.0
+uvicorn==0.29.0
+pillow==10.3.0
+ultralytics==8.2.0
+python-multipart==0.0.7
+numpy==1.26.4
+pydantic==2.7.0
+pydantic-settings==2.1.0
+flask==2.0.1
+fpdf2
+requests==2.31.0
+opencv-python==4.8.0.74
+pyyaml==6.0.1

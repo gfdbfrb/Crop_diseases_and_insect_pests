@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>玉米病害标注工具</title>
+    <link rel="stylesheet" href="style.css">
+    <style>
+        .annotation-container {
+            display: grid;
+            grid-template-columns: 1fr 300px;
+            gap: 20px;
+        }
+        
+        .image-container {
+            position: relative;
+            border: 1px solid #e2e8f0;
+            border-radius: 5px;
+            overflow: hidden;
+        }
+        
+        #annotationImage {
+            max-width: 100%;
+            max-height: 600px;
+            display: block;
+        }
+        
+        .annotation-controls {
+            background: #f7fafc;
+            padding: 20px;
+            border-radius: 5px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        
+        .control-group {
+            margin-bottom: 20px;
+        }
+        
+        .control-group label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+            color: #4a5568;
+        }
+        
+        .control-group input,
+        .control-group select,
+        .control-group textarea {
+            width: 100%;
+            padding: 8px;
+            border: 1px solid #cbd5e0;
+            border-radius: 4px;
+            font-size: 14px;
+        }
+        
+        .control-group textarea {
+            resize: vertical;
+            min-height: 100px;
+        }
+        
+        .btn-group {
+            display: flex;
+            gap: 10px;
+            margin-top: 20px;
+        }
+        
+        .btn {
+            padding: 10px 15px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: all 0.3s ease;
+        }
+        
+        .btn-primary {
+            background: #667eea;
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            background: #764ba2;
+        }
+        
+        .btn-secondary {
+            background: #a0aec0;
+            color: white;
+        }
+        
+        .btn-secondary:hover {
+            background: #718096;
+        }
+        
+        .annotation-list {
+            margin-top: 20px;
+        }
+        
+        .annotation-item {
+            background: white;
+            padding: 10px;
+            margin-bottom: 10px;
+            border-radius: 4px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+        }
+        
+        .annotation-item .title {
+            font-weight: bold;
+            color: #4a5568;
+        }
+        
+        .annotation-item .details {
+            font-size: 12px;
+            color: #718096;
+            margin-top: 5px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>✏️ 玉米病害标注工具</h1>
+            <p>用于标注玉米病害训练数据</p>
+        </header>
+        
+        <main>
+            <div class="annotation-container">
+                <div class="image-container">
+                    <input type="file" id="imageInput" accept="image/*" style="display: none;">
+                    <label for="imageInput" class="upload-btn" style="width: 100%; text-align: center; padding: 100px 20px;">
+                        <div class="upload-icon">📷</div>
+                        <p>点击上传图片进行标注</p>
+                    </label>
+                    <img id="annotationImage" alt="标注图片" style="display: none;">
+                </div>
+                
+                <div class="annotation-controls">
+                    <h2>标注信息</h2>
+                    
+                    <div class="control-group">
+                        <label for="diseaseType">病害类型</label>
+                        <select id="diseaseType">
+                            <option value="健康">健康</option>
+                            <option value="玉米大斑病">玉米大斑病</option>
+                            <option value="玉米小斑病">玉米小斑病</option>
+                            <option value="玉米锈病">玉米锈病</option>
+                            <option value="玉米霜霉病">玉米霜霉病</option>
+                            <option value="玉米灰斑病">玉米灰斑病</option>
+                            <option value="玉米条纹病">玉米条纹病</option>
+                            <option value="玉米丝黑穗病">玉米丝黑穗病</option>
+                            <option value="草地贪夜蛾幼虫">草地贪夜蛾幼虫</option>
+                            <option value="黄螟">黄螟</option>
+                            <option value="黄螟幼虫">黄螟幼虫</option>
+
+                        </select>
+                    </div>
+                    
+                    <div class="control-group">
+                        <label for="severity">严重程度</label>
+                        <select id="severity">
+                            <option value="none">无</option>
+                            <option value="low">轻度</option>
+                            <option value="medium">中度</option>
+                            <option value="high">重度</option>
+                        </select>
+                    </div>
+                    
+                    <div class="control-group">
+                        <label for="notes">备注</label>
+                        <textarea id="notes" placeholder="添加标注备注..."></textarea>
+                    </div>
+                    
+                    <div class="btn-group">
+                        <button id="saveBtn" class="btn btn-primary" disabled>保存标注</button>
+                        <button id="clearBtn" class="btn btn-secondary" disabled>清除标注</button>
+                        <button id="nextBtn" class="btn btn-secondary" disabled>下一张</button>
+                    </div>
+                    
+                    <div class="annotation-list">
+                        <h3>已标注列表</h3>
+                        <div id="annotationList">
+                            <!-- 标注列表将在这里显示 -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+        
+        <footer>
+            <p>© 2026 玉米病害智能识别系统 | <a href="index.html">返回主页</a></p>
+        </footer>
+    </div>
+    
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const imageInput = document.getElementById('imageInput');
+            const annotationImage = document.getElementById('annotationImage');
+            const saveBtn = document.getElementById('saveBtn');
+            const clearBtn = document.getElementById('clearBtn');
+            const nextBtn = document.getElementById('nextBtn');
+            const diseaseType = document.getElementById('diseaseType');
+            const severity = document.getElementById('severity');
+            const notes = document.getElementById('notes');
+            const annotationList = document.getElementById('annotationList');
+            
+            let currentImage = null;
+            let annotations = [];
+            
+            // 图片上传
+            imageInput.addEventListener('change', function(e) {
+                if (e.target.files && e.target.files[0]) {
+                    currentImage = e.target.files[0];
+                    const reader = new FileReader();
+                    
+                    reader.onload = function(e) {
+                        annotationImage.src = e.target.result;
+                        annotationImage.style.display = 'block';
+                        saveBtn.disabled = false;
+                        clearBtn.disabled = false;
+                        nextBtn.disabled = false;
+                    }
+                    
+                    reader.readAsDataURL(currentImage);
+                }
+            });
+            
+            // 保存标注
+            saveBtn.addEventListener('click', function() {
+                if (!currentImage) return;
+                
+                const annotation = {
+                    id: Date.now(),
+                    filename: currentImage.name,
+                    diseaseType: diseaseType.value,
+                    severity: severity.value,
+                    notes: notes.value,
+                    timestamp: new Date().toISOString()
+                };
+                
+                annotations.push(annotation);
+                updateAnnotationList();
+                
+                alert('标注保存成功！');
+            });
+            
+            // 清除标注
+            clearBtn.addEventListener('click', function() {
+                diseaseType.value = '健康';
+                severity.value = 'none';
+                notes.value = '';
+            });
+            
+            // 下一张
+            nextBtn.addEventListener('click', function() {
+                imageInput.value = '';
+                annotationImage.style.display = 'none';
+                clearBtn.click();
+                saveBtn.disabled = true;
+                clearBtn.disabled = true;
+                nextBtn.disabled = true;
+            });
+            
+            // 更新标注列表
+            function updateAnnotationList() {
+                annotationList.innerHTML = '';
+                
+                annotations.forEach(annotation => {
+                    const item = document.createElement('div');
+                    item.className = 'annotation-item';
+                    item.innerHTML = `
+                        <div class="title">${annotation.filename}</div>
+                        <div class="details">
+                            病害类型: ${annotation.diseaseType}<br>
+                            严重程度: ${annotation.severity}<br>
+                            时间: ${new Date(annotation.timestamp).toLocaleString()}
+                        </div>
+                    `;
+                    annotationList.appendChild(item);
+                });
+            }
+        });
+    </script>
+</body>
+</html>

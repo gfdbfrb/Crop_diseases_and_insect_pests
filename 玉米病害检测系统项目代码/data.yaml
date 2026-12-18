@@ -1,0 +1,24 @@
+# YOLOv8 玉米病害数据集配置
+
+# 训练和验证数据路径
+train: training_data/images/train
+val: training_data/images/val
+test: training_data/images/test
+
+# 类别名称
+names:
+  0: healthy
+  1: Blight
+  2: brown_spot
+  3: corn_rust
+  4: corn_smut
+  5: downy_mildew
+  6: fall-armyworm-larva
+  7: grey_leaf_spot
+  8: maize-streak-disease
+  9: yellow-stem-borer
+  10: yellow-stem-borer-larva
+
+
+# 类别数量
+nc: 11
